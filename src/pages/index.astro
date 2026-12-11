@@ -1,0 +1,42 @@
+---
+import '@fontsource-variable/mona-sans';
+import '../styles/global.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ekta — Product Designer & Design Engineer</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="/">ekta</a>
+      <nav class="nav">
+        <a href="#work">Work</a>
+        <a href="#play">Play</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="hero">
+        <svg class="orbits" viewBox="0 0 1000 1000" aria-hidden="true">
+          <circle cx="500" cy="500" r="490" />
+          <circle cx="500" cy="500" r="430" />
+        </svg>
+        <h1 class="hero-title">
+          <span class="line line-1">Product Designer</span>
+          <span class="line line-2">Design Engineer</span>
+        </h1>
+        <canvas class="star-canvas" id="star-canvas" aria-label="Interactive 3D star — drag to spin"></canvas>
+      </section>
+    </main>
+
+    <script>
+      import { initStar } from '../scripts/star';
+      initStar(document.getElementById('star-canvas') as HTMLCanvasElement);
+    </script>
+  </body>
+</html>
