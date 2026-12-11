@@ -63,7 +63,7 @@ function gradientTexture(): THREE.CanvasTexture {
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
-export function initStar(canvas: HTMLCanvasElement) {
+export function initStar(canvas: HTMLCanvasElement, onFrame?: () => void) {
   const host = canvas.parentElement as HTMLElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -264,5 +264,6 @@ export function initStar(canvas: HTMLCanvasElement) {
 
     applyRotation();
     renderer.render(scene, camera);
+    onFrame?.();
   });
 }

@@ -31,12 +31,20 @@ import '../styles/global.css';
           <span class="line line-2">Design Engineer</span>
         </h1>
         <canvas class="star-canvas" id="star-canvas" aria-label="Interactive 3D star — drag to spin"></canvas>
+        <canvas class="text-overlap" id="text-overlap" aria-hidden="true"></canvas>
       </section>
     </main>
 
     <script>
       import { initStar } from '../scripts/star';
-      initStar(document.getElementById('star-canvas') as HTMLCanvasElement);
+      import { createTextOverlap } from '../scripts/textOverlap';
+      const starCanvas = document.getElementById('star-canvas') as HTMLCanvasElement;
+      const overlap = createTextOverlap(
+        document.getElementById('text-overlap') as HTMLCanvasElement,
+        starCanvas,
+        Array.from(document.querySelectorAll<HTMLElement>('.hero-title .line')),
+      );
+      initStar(starCanvas, overlap.draw);
     </script>
   </body>
 </html>
