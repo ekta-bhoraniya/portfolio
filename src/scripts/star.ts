@@ -290,7 +290,7 @@ export function initStar(canvas: HTMLCanvasElement, opts: StarOptions = {}) {
     const visW = visH * (w / h);
     const tgt = slideTarget(w, h);
     slideGroup.position.set((tgt.fx - 0.5) * visW * e, (0.5 - tgt.fy) * visH * e, 0);
-    slideGroup.scale.setScalar(1 + (tgt.scale - 1) * e);
+    slideGroup.scale.setScalar(tgt.scale); // same size in hero and second view
     slideGroup.rotation.z = tgt.rz * e;
 
     applyRotation();
