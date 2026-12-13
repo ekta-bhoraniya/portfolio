@@ -1,6 +1,13 @@
 ---
 import '@fontsource-variable/mona-sans';
 import '../styles/global.css';
+
+// Placeholder marks until the real logo files are added.
+const companies = [
+  { name: 'ProArch', color: '#0f3b3a', mark: 'P' },
+  { name: 'DcentraLab', color: '#1d1d1d', mark: 'D' },
+  { name: 'meinGPT', color: '#0a2cff', mark: 'm' },
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -21,30 +28,115 @@ import '../styles/global.css';
     </header>
 
     <main>
-      <section class="hero" id="hero">
-        <svg class="orbits" viewBox="0 0 1000 1000" aria-hidden="true">
-          <circle cx="500" cy="500" r="490" />
-          <circle cx="500" cy="500" r="430" />
-        </svg>
-        <h1 class="hero-title">
-          <span class="line line-1">Product Designer</span>
-          <span class="line line-2">Design Engineer</span>
-        </h1>
-        <canvas class="star-canvas" id="star-canvas" aria-label="Interactive 3D star — drag to spin"></canvas>
-        <canvas class="text-overlap" id="text-overlap" aria-hidden="true"></canvas>
+      <!-- Pinned scene: scrolling drives hero → about. -->
+      <section class="intro" id="intro">
+        <div class="stage" id="stage">
+          <svg class="orbits" id="orbits" viewBox="0 0 1000 1000" aria-hidden="true">
+            <circle cx="500" cy="500" r="490" />
+            <circle cx="500" cy="500" r="430" />
+          </svg>
+
+          <h1 class="hero-title" id="hero-title">
+            <span class="line line-1">Product Designer</span>
+            <span class="line line-2">Design Engineer</span>
+          </h1>
+
+          <canvas class="star-canvas" id="star-canvas" aria-label="Interactive 3D star — drag to spin"></canvas>
+          <canvas class="text-overlap" id="text-overlap" aria-hidden="true"></canvas>
+
+          <div class="about" id="about">
+            <p class="about-text" id="about-text">
+              7+ years of designing delightful experiences that achieve business outcomes. Built B2B and B2C products
+              in Web3, AI, hiring, fintech, health tech, retail, etc. I excel at bridging the gap between design,
+              technology and business needs.
+            </p>
+            <div class="ticker" id="ticker" aria-label="Companies I've worked with">
+              <ul class="ticker-track">
+                {companies.map((c) => (
+                  <li class="ticker-item">
+                    <span class="ticker-mark" style={`background:${c.color}`} aria-hidden="true">{c.mark}</span>
+                    {c.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
       </section>
+
+      <section class="next" id="work"></section>
     </main>
 
     <script>
       import { initStar } from '../scripts/star';
       import { createTextOverlap } from '../scripts/textOverlap';
-      const starCanvas = document.getElementById('star-canvas') as HTMLCanvasElement;
+      import { createLineReveal } from '../scripts/lineReveal';
+      import { createTicker } from '../scripts/ticker';
+
+      const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+      const intro = $('intro');
+      const title = $('hero-title');
+      const about = $('about');
+      const orbits = $<HTMLElement>('orbits');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Scroll progress through the pinned scene, smoothed for a softer feel.
+      let target = 0;
+      let p = 0;
+      const readScroll = () => {
+        const range = intro.offsetHeight - window.innerHeight;
+        target = range > 0 ? Math.min(1, Math.max(0, -intro.getBoundingClientRect().top / range)) : 0;
+      };
+      window.addEventListener('scroll', readScroll, { passive: true });
+      window.addEventListener('resize', readScroll);
+      readScroll();
+      p = target;
+
+      const reveal = createLineReveal($('about-text'));
+      createTicker($('ticker'));
+
+      let titleY = 0;
+      const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+      const smooth = (t: number) => t * t * (3 - 2 * t);
+
+      const update = () => {
+        p = reduceMotion ? target : p + (target - p) * 0.14;
+        if (Math.abs(target - p) < 1e-4) p = target;
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const e = smooth(p);
+        const mobile = W < 700;
+
+        // Title scrolls up and out; about block rises in from below.
+        titleY = -p * H;
+        title.style.transform = `translate3d(0,${titleY}px,0)`;
+        about.style.transform = `translate3d(0,${(1 - p) * H * 0.6}px,0)`;
+        reveal.set(p > 0.55);
+        about.classList.toggle('is-shown', p > 0.6);
+
+        // Orbits travel with the star.
+        const s0 = Math.min(0.82 * H, 0.6 * W);
+        const s1 = mobile ? 1.1 * W : 0.84 * H;
+        const cx = lerp(0.5 * W, (mobile ? 0.3 : 0.16) * W, e);
+        const cy = lerp(0.52 * H, (mobile ? 0.26 : 0.46) * H, e);
+        orbits.style.width = `${s0}px`;
+        orbits.style.transform = `translate3d(${cx - s0 / 2}px,${cy - s0 / 2}px,0) scale(${lerp(1, s1 / s0, e)})`;
+      };
+
+      const starCanvas = $<HTMLCanvasElement>('star-canvas');
       const overlap = createTextOverlap(
-        document.getElementById('text-overlap') as HTMLCanvasElement,
+        $<HTMLCanvasElement>('text-overlap'),
         starCanvas,
         Array.from(document.querySelectorAll<HTMLElement>('.hero-title .line')),
+        () => titleY,
       );
-      initStar(starCanvas, overlap.draw);
+      initStar(starCanvas, {
+        getProgress: () => {
+          update();
+          return p;
+        },
+        afterRender: overlap.draw,
+      });
     </script>
   </body>
 </html>

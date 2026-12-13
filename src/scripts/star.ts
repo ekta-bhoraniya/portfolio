@@ -14,6 +14,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
  */
 
 const TAU = Math.PI * 2;
+const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const RAD_PER_PX = 0.006; // drag sensitivity
 const REST = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, -0.3, -0.12));
 
@@ -63,7 +64,22 @@ function gradientTexture(): THREE.CanvasTexture {
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
-export function initStar(canvas: HTMLCanvasElement, onFrame?: () => void) {
+export interface StarOptions {
+  /** Scroll progress 0 (hero) → 1 (about view). */
+  getProgress?: () => number;
+  /** Called every frame after the star is rendered. */
+  afterRender?: () => void;
+}
+
+/** Where the star sits at the end of the scroll (fractions of the viewport). */
+function slideTarget(w: number, h: number) {
+  return w < 700
+    ? { fx: 0.3, fy: 0.24, scale: 0.85, rz: -0.42 }
+    : { fx: 0.17, fy: 0.35, scale: 1.4, rz: -0.42 };
+}
+const smoothstep = (t: number) => t * t * (3 - 2 * t);
+
+export function initStar(canvas: HTMLCanvasElement, opts: StarOptions = {}) {
   const host = canvas.parentElement as HTMLElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -141,8 +157,10 @@ export function initStar(canvas: HTMLCanvasElement, onFrame?: () => void) {
 
   const star = new THREE.Mesh(geo, [faceMat, rimMat]);
   const floatGroup = new THREE.Group();
+  const slideGroup = new THREE.Group(); // scroll-driven position / scale / tilt
   floatGroup.add(star);
-  scene.add(floatGroup);
+  slideGroup.add(floatGroup);
+  scene.add(slideGroup);
   star.quaternion.copy(REST);
 
   // ---- Rotation state ----
@@ -203,6 +221,8 @@ export function initStar(canvas: HTMLCanvasElement, onFrame?: () => void) {
     if (len < 0.5) return;
     // Screen right → rotate about +Y; screen down → rotate about +X.
     axis.set(dy / len, dx / len, 0);
+    // Express the screen-space axis in the (tilted) slide group's space.
+    axis.applyAxisAngle(Z_AXIS, -slideGroup.rotation.z);
     angle = len * RAD_PER_PX;
   };
 
@@ -262,8 +282,19 @@ export function initStar(canvas: HTMLCanvasElement, onFrame?: () => void) {
       base.slerp(REST, 0.06);
     }
 
+    // Scroll slide: centre → left, larger, tilted.
+    const e = smoothstep(Math.min(1, Math.max(0, opts.getProgress?.() ?? 0)));
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const visW = visH * (w / h);
+    const tgt = slideTarget(w, h);
+    slideGroup.position.set((tgt.fx - 0.5) * visW * e, (0.5 - tgt.fy) * visH * e, 0);
+    slideGroup.scale.setScalar(1 + (tgt.scale - 1) * e);
+    slideGroup.rotation.z = tgt.rz * e;
+
     applyRotation();
     renderer.render(scene, camera);
-    onFrame?.();
+    opts.afterRender?.();
   });
 }
