@@ -46,6 +46,8 @@ void main() {
   if (uAspect > uImgAspect) tuv.y *= uImgAspect / uAspect; else tuv.x *= uAspect / uImgAspect;
   tuv += 0.5;
   vec4 col = texture2D(uImg, tuv);
+  // Not burning: the photo is untouched.
+  if (uProgress <= 0.0) { gl_FragColor = col; return; }
 
   // Distance from the ignition point, made ragged with noise.
   // Noise is measured relative to the ignition point so the fire starts exactly there.
@@ -53,8 +55,10 @@ void main() {
   float r = length(d);
   float n = fbm(uv * 5.0 + 3.7) * 0.55 + fbm(uv * 18.0) * 0.12;
   float nO = fbm(uOrigin * 5.0 + 3.7) * 0.55 + fbm(uOrigin * 18.0) * 0.12;
-  float field = r + (n - nO) * smoothstep(0.0, 0.2, r);
-  float front = uProgress * 1.9; // reaches past the farthest corner + noise
+  // Scale (never offset) the distance by noise: 0 only at the ignition point,
+  // so nothing can burn anywhere the front hasn't reached yet.
+  float field = r * max(0.15, 1.0 + 1.1 * (n - nO));
+  float front = uProgress * 2.2; // reaches past the farthest corner + noise
 
   float dist = field - front;       // < 0 : burned away
   if (dist < 0.0) discard;
@@ -63,7 +67,7 @@ void main() {
 
   // Heat-browned paper ahead of the flame.
   float scorch = 1.0 - smoothstep(0.0, 0.16, dist);
-  col.rgb = mix(col.rgb, col.rgb * vec3(0.78, 0.55, 0.32), scorch * 0.85 * step(0.001, uProgress));
+  col.rgb = mix(col.rgb, col.rgb * vec3(0.78, 0.55, 0.32), scorch * 0.85);
   // Charred rim.
   float charr = 1.0 - smoothstep(0.0, 0.045, dist);
   col.rgb = mix(col.rgb, vec3(0.06, 0.03, 0.02), charr);
