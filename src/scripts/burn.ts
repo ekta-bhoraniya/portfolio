@@ -9,7 +9,7 @@
  * - When the burn finishes, the next photo becomes the burnable one. Loops forever.
  */
 
-const HOLD_MS = 2500;
+const HOLD_MS = 1500;
 const BURN_MS = 4200;
 
 const VERT = `
