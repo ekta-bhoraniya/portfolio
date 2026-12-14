@@ -1,7 +1,8 @@
 /**
  * "Burn to reveal" photo stack.
  *
- * - Inside the section the cursor becomes a lit cigarette.
+ * - Inside the section the cursor becomes a lighter. It is lit when a burn is
+ *   possible and goes out after a burn until the cursor leaves the photo.
  * - Hover the photo for HOLD_MS → it catches fire where the ember touches it.
  * - A WebGL shader grows a ragged burn front outward from that point:
  *   scorched paper → glowing ember line → hole revealing the next photo below.
@@ -83,7 +84,7 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
   const stack = section.querySelector<HTMLElement>('.burn-stack')!;
   const under = stack.querySelector<HTMLImageElement>('.burn-under')!;
   const canvas = stack.querySelector<HTMLCanvasElement>('.burn-canvas')!;
-  const cursor = section.querySelector<HTMLElement>('.cig-cursor')!;
+  const cursor = section.querySelector<HTMLElement>('.lighter-cursor')!;
   const fine = window.matchMedia('(pointer: fine)').matches;
 
   // ---- Images ----
@@ -197,10 +198,10 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
     if (e.pointerType === 'mouse') onMove(e.clientX, e.clientY);
   });
   section.addEventListener('pointerenter', (e) => {
-    if (e.pointerType === 'mouse' && fine) section.classList.add('has-cig');
+    if (e.pointerType === 'mouse' && fine) section.classList.add('has-lighter');
   });
   section.addEventListener('pointerleave', () => {
-    section.classList.remove('has-cig');
+    section.classList.remove('has-lighter');
     over = false;
     holdStart = 0;
   });
@@ -226,9 +227,10 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
   // ---- Loop ----
   const t0 = performance.now();
   const frame = (now: number) => {
-    // Hold-to-ignite progress drives the ember glow on the cigarette.
+    // Hold-to-ignite progress makes the flame grow; the flame is out after a burn.
     const hold = holdStart && !burning ? Math.min(1, (now - holdStart) / HOLD_MS) : 0;
     cursor.style.setProperty('--heat', hold.toFixed(3));
+    cursor.classList.toggle('is-off', needsReenter && !burning);
     if (hold >= 1) ignite();
 
     let prog = 0;

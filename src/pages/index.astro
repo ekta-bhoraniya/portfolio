@@ -77,7 +77,7 @@ const socials = [
 
       <section class="hero burn-hero" id="burn" aria-label="Burn to reveal">
         <div class="hero-frame">
-          <div class="burn-stack" role="img" aria-label="Stack of artworks — rest the cigarette on a photo to burn through to the next one">
+          <div class="burn-stack" role="img" aria-label="Stack of artworks — hold the lit lighter on a photo to burn through to the next one">
             <img class="burn-under" alt="" draggable="false" />
             <canvas class="burn-canvas"></canvas>
           </div>
@@ -100,31 +100,46 @@ const socials = [
           ))}
         </ul>
 
-        <div class="cig-cursor" aria-hidden="true">
-          <svg width="96" height="96" viewBox="0 0 96 96">
+        <div class="lighter-cursor" aria-hidden="true">
+          <svg width="44" height="104" viewBox="0 0 44 104">
             <defs>
-              <radialGradient id="cig-glow">
-                <stop offset="0" stop-color="#ffb347" stop-opacity="0.9" />
-                <stop offset="1" stop-color="#ff5a1f" stop-opacity="0" />
+              <radialGradient id="lt-glow">
+                <stop offset="0" stop-color="#ffcf6b" stop-opacity="0.75" />
+                <stop offset="1" stop-color="#ff6a1f" stop-opacity="0" />
               </radialGradient>
-              <linearGradient id="cig-ember" x1="0" x2="1">
-                <stop offset="0" stop-color="#fff2b0" />
-                <stop offset="0.45" stop-color="#ff7a1a" />
-                <stop offset="1" stop-color="#5a2a1a" />
+              <linearGradient id="lt-flame" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stop-color="#3d6bff" />
+                <stop offset="0.18" stop-color="#9fc0ff" />
+                <stop offset="0.3" stop-color="#fff6c9" />
+                <stop offset="0.65" stop-color="#ffb02e" />
+                <stop offset="1" stop-color="#ff5a1a" />
+              </linearGradient>
+              <linearGradient id="lt-body" x1="0" x2="1">
+                <stop offset="0" stop-color="#c2271a" />
+                <stop offset="0.35" stop-color="#ff5a45" />
+                <stop offset="1" stop-color="#a81d12" />
+              </linearGradient>
+              <linearGradient id="lt-metal" x1="0" x2="1">
+                <stop offset="0" stop-color="#8d8f94" />
+                <stop offset="0.4" stop-color="#f1f2f4" />
+                <stop offset="1" stop-color="#7a7c80" />
               </linearGradient>
             </defs>
-            <g class="cig-smoke" fill="none" stroke="#9a9a9a" stroke-linecap="round" stroke-width="1.4">
-              <path class="s1" d="M8 6c-3-4 3-6 0-10s3-6 0-10" />
-              <path class="s2" d="M10 4c-3-4 3-6 0-10s3-6 0-10" />
+            <g class="lt-flame">
+              <circle cx="22" cy="20" r="18" fill="url(#lt-glow)" />
+              <path d="M22 2c5 8 9 13 9 20a9 9 0 0 1-18 0c0-7 4-12 9-20z" fill="url(#lt-flame)" />
+              <path d="M22 14c2.4 4 4 6.5 4 9.5a4 4 0 0 1-8 0c0-3 1.6-5.5 4-9.5z" fill="#fffbe8" opacity="0.85" />
             </g>
-            <circle class="cig-glow" cx="8" cy="8" r="9" fill="url(#cig-glow)" />
-            <g transform="translate(8 8) rotate(45)">
-              <rect x="0" y="-4.5" width="7" height="9" rx="1.5" fill="url(#cig-ember)" />
-              <rect x="7" y="-4.5" width="50" height="9" fill="#fbfaf7" stroke="#d6d3cc" stroke-width="0.6" />
-              <rect x="57" y="-4.5" width="24" height="9" fill="#d9894a" />
-              <path d="M61 -2.5h1M66 1h1M71 -1.5h1M76 2h1M64 3h1M73 -3h1" stroke="#a8602c" stroke-width="1" />
-              <rect x="57" y="-4.5" width="1.4" height="9" fill="#e9c27a" />
-            </g>
+            <!-- metal hood with wind holes and striker wheel -->
+            <rect x="10" y="32" width="22" height="16" rx="2" fill="url(#lt-metal)" />
+            <circle cx="15" cy="37" r="1.3" fill="#5c5e62" />
+            <circle cx="21" cy="37" r="1.3" fill="#5c5e62" />
+            <circle cx="27" cy="37" r="1.3" fill="#5c5e62" />
+            <rect x="31" y="36" width="7" height="9" rx="3" fill="#6d6f73" />
+            <path d="M32 38h5M32 40.5h5M32 43h5" stroke="#9fa1a5" stroke-width="0.8" />
+            <!-- body -->
+            <rect x="8" y="47" width="28" height="54" rx="5" fill="url(#lt-body)" />
+            <rect x="12" y="51" width="3" height="46" rx="1.5" fill="#fff" opacity="0.25" />
           </svg>
         </div>
       </section>
