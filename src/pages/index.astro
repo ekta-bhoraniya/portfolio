@@ -2,11 +2,13 @@
 import '@fontsource-variable/mona-sans/standard.css';
 import '../styles/global.css';
 
-// Placeholder slides until the real images are added.
+// Hero artworks (public/hero). Drag through them in this order.
 const slides = [
-  { label: 'Placeholder 1', color: '#2f5bff' },
-  { label: 'Placeholder 2', color: '#ffd23f' },
-  { label: 'Placeholder 3', color: '#ff8a3d' },
+  { src: '/hero/art-1.webp', label: 'Ink illustration of a woman with flowers in her hair, on peach' },
+  { src: '/hero/art-2.webp', label: 'Painted portrait of a woman in an orange top with daisies, on blue' },
+  { src: '/hero/art-3.webp', label: 'Illustration of a face behind a large red flower, on coral' },
+  { src: '/hero/art-4.webp', label: 'Low-poly portrait of a smiling woman in sunglasses, on lilac' },
+  { src: '/hero/art-5.webp', label: 'Blue crayon sketch of a woman with leaves, on blue' },
 ];
 
 // Placeholder marks until the real logo files are added.
@@ -48,7 +50,9 @@ const socials = [
           <div class="carousel" id="carousel" tabindex="0" role="region" aria-roledescription="carousel"
             aria-label="Artwork — drag or use arrow keys">
             {slides.map((s) => (
-              <div class="slide" style={`background:${s.color}`} role="group" aria-roledescription="slide" aria-label={s.label}></div>
+              <div class="slide" role="group" aria-roledescription="slide">
+                <img src={s.src} alt={s.label} draggable="false" decoding="async" />
+              </div>
             ))}
           </div>
         </div>
