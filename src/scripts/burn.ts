@@ -1,0 +1,246 @@
+/**
+ * "Burn to reveal" photo stack.
+ *
+ * - Inside the section the cursor becomes a lit cigarette.
+ * - Hover the photo for HOLD_MS → it catches fire where the ember touches it.
+ * - A WebGL shader grows a ragged burn front outward from that point:
+ *   scorched paper → glowing ember line → hole revealing the next photo below.
+ * - When the burn finishes, the next photo becomes the burnable one. Loops forever.
+ */
+
+const HOLD_MS = 2500;
+const BURN_MS = 4200;
+
+const VERT = `
+attribute vec2 p;
+varying vec2 vUv;
+void main() { vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
+
+const FRAG = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uImg;
+uniform vec2 uOrigin;     // burn start, 0..1 (y down)
+uniform float uProgress;  // 0..1
+uniform float uAspect;    // width / height of canvas
+uniform float uImgAspect; // width / height of image
+uniform float uTime;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }
+  return v;
+}
+
+void main() {
+  vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
+
+  // object-fit: cover
+  vec2 tuv = uv - 0.5;
+  if (uAspect > uImgAspect) tuv.y *= uImgAspect / uAspect; else tuv.x *= uAspect / uImgAspect;
+  tuv += 0.5;
+  vec4 col = texture2D(uImg, tuv);
+
+  // Distance from the ignition point, made ragged with noise.
+  // Noise is measured relative to the ignition point so the fire starts exactly there.
+  vec2 d = (uv - uOrigin) * vec2(uAspect, 1.0);
+  float r = length(d);
+  float n = fbm(uv * 5.0 + 3.7) * 0.55 + fbm(uv * 18.0) * 0.12;
+  float nO = fbm(uOrigin * 5.0 + 3.7) * 0.55 + fbm(uOrigin * 18.0) * 0.12;
+  float field = r + (n - nO) * smoothstep(0.0, 0.2, r);
+  float front = uProgress * 1.9; // reaches past the farthest corner + noise
+
+  float dist = field - front;       // < 0 : burned away
+  if (dist < 0.0) discard;
+
+  float flicker = 0.75 + 0.25 * noise(uv * 40.0 + uTime * 6.0);
+
+  // Heat-browned paper ahead of the flame.
+  float scorch = 1.0 - smoothstep(0.0, 0.16, dist);
+  col.rgb = mix(col.rgb, col.rgb * vec3(0.78, 0.55, 0.32), scorch * 0.85 * step(0.001, uProgress));
+  // Charred rim.
+  float charr = 1.0 - smoothstep(0.0, 0.045, dist);
+  col.rgb = mix(col.rgb, vec3(0.06, 0.03, 0.02), charr);
+  // Glowing ember line at the very edge.
+  float ember = 1.0 - smoothstep(0.0, 0.018, dist);
+  vec3 hot = mix(vec3(1.0, 0.35, 0.05), vec3(1.0, 0.85, 0.35), ember * flicker);
+  col.rgb = mix(col.rgb, hot, ember * flicker);
+
+  gl_FragColor = vec4(col.rgb, col.a);
+}`;
+
+export function createBurn(section: HTMLElement, srcs: string[]) {
+  const stack = section.querySelector<HTMLElement>('.burn-stack')!;
+  const under = stack.querySelector<HTMLImageElement>('.burn-under')!;
+  const canvas = stack.querySelector<HTMLCanvasElement>('.burn-canvas')!;
+  const cursor = section.querySelector<HTMLElement>('.cig-cursor')!;
+  const fine = window.matchMedia('(pointer: fine)').matches;
+
+  // ---- Images ----
+  const imgs = srcs.map((src) => {
+    const im = new Image();
+    im.src = src;
+    return im;
+  });
+  let top = 0; // index of the burnable photo
+  under.src = srcs[1 % srcs.length];
+
+  // ---- WebGL ----
+  const gl = canvas.getContext('webgl', { premultipliedAlpha: false, alpha: true, preserveDrawingBuffer: true })!;
+  const sh = (type: number, src: string) => {
+    const s = gl.createShader(type)!;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  };
+  const prog = gl.createProgram()!;
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = (name: string) => gl.getUniformLocation(prog, name);
+  const uOrigin = U('uOrigin'), uProgress = U('uProgress'), uAspect = U('uAspect');
+  const uImgAspect = U('uImgAspect'), uTime = U('uTime');
+
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  let texReady = false;
+  const loadTop = () => {
+    const im = imgs[top];
+    const upload = () => {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+      texReady = true;
+    };
+    texReady = false;
+    if (im.complete && im.naturalWidth) upload();
+    else im.addEventListener('load', upload, { once: true });
+  };
+  loadTop();
+
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    canvas.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = Math.round(canvas.clientHeight * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  };
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+
+  // ---- State ----
+  let burning = false;
+  let burnStart = 0;
+  let origin = [0.5, 0.5];
+  let holdStart = 0; // 0 = not holding
+  let over = false;
+  let px = 0, py = 0;
+
+  const ignite = () => {
+    const r = canvas.getBoundingClientRect();
+    origin = [(px - r.left) / r.width, (py - r.top) / r.height];
+    burning = true;
+    burnStart = performance.now();
+    holdStart = 0;
+    section.classList.add('is-burning');
+  };
+
+  const finish = () => {
+    burning = false;
+    section.classList.remove('is-burning');
+    top = (top + 1) % srcs.length;
+    loadTop();
+    under.src = srcs[(top + 1) % srcs.length];
+    // Re-arm if the cigarette is still resting on the photo.
+    holdStart = over ? performance.now() : 0;
+  };
+
+  const insideStack = (x: number, y: number) => {
+    const r = stack.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  };
+
+  const onMove = (x: number, y: number) => {
+    px = x;
+    py = y;
+    cursor.style.transform = `translate3d(${x}px,${y}px,0)`;
+    const now = insideStack(x, y);
+    if (now && !over && !burning) holdStart = performance.now();
+    if (!now) holdStart = 0;
+    over = now;
+  };
+
+  section.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') onMove(e.clientX, e.clientY);
+  });
+  section.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse' && fine) section.classList.add('has-cig');
+  });
+  section.addEventListener('pointerleave', () => {
+    section.classList.remove('has-cig');
+    over = false;
+    holdStart = 0;
+  });
+  // Touch: press and hold on the photo.
+  section.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    px = e.clientX;
+    py = e.clientY;
+    over = insideStack(px, py);
+    holdStart = over && !burning ? performance.now() : 0;
+  });
+  const release = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') {
+      over = false;
+      holdStart = 0;
+    }
+  };
+  section.addEventListener('pointerup', release);
+  section.addEventListener('pointercancel', release);
+  stack.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ---- Loop ----
+  const t0 = performance.now();
+  const frame = (now: number) => {
+    // Hold-to-ignite progress drives the ember glow on the cigarette.
+    const hold = holdStart && !burning ? Math.min(1, (now - holdStart) / HOLD_MS) : 0;
+    cursor.style.setProperty('--heat', hold.toFixed(3));
+    if (hold >= 1) ignite();
+
+    let prog = 0;
+    if (burning) {
+      const k = Math.min(1, (now - burnStart) / BURN_MS);
+      prog = k * k * (1.4 - 0.4 * k); // slow catch, then spreads
+      if (k >= 1) finish();
+    }
+
+    if (texReady) {
+      const im = imgs[top];
+      gl.uniform2f(uOrigin, origin[0], origin[1]);
+      gl.uniform1f(uProgress, burning ? prog : 0);
+      gl.uniform1f(uAspect, canvas.width / canvas.height);
+      gl.uniform1f(uImgAspect, im.naturalWidth / im.naturalHeight);
+      gl.uniform1f(uTime, (now - t0) / 1000);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}

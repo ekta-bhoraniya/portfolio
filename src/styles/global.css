@@ -61,6 +61,35 @@ a { color: inherit; text-decoration: none; }
 .socials a:hover { opacity: 0.55; }
 .socials svg { width: 26px; height: 26px; fill: none; stroke: #000; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
+/* ---------- Burn section ---------- */
+.burn-stack { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; user-select: none; }
+.burn-under, .burn-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.burn-under { object-fit: cover; }
+.burn-hero.has-cig, .burn-hero.has-cig * { cursor: none; }
+
+.cig-cursor {
+  --heat: 0;
+  position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none;
+  display: none; will-change: transform;
+}
+.burn-hero.has-cig .cig-cursor { display: block; }
+.cig-cursor svg { display: block; transform: translate(-8px, -8px); overflow: visible; }
+.cig-glow {
+  transform-origin: 8px 8px;
+  transform: scale(calc(0.7 + var(--heat) * 1.6));
+  opacity: calc(0.35 + var(--heat) * 0.65);
+  animation: cig-pulse 1.6s ease-in-out infinite;
+}
+.burn-hero.is-burning .cig-glow { opacity: 1; }
+@keyframes cig-pulse { 50% { filter: brightness(1.35); } }
+.cig-smoke path { opacity: 0; animation: cig-smoke 2.4s ease-out infinite; }
+.cig-smoke .s2 { animation-delay: 1.2s; }
+@keyframes cig-smoke {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  20% { opacity: 0.55; }
+  100% { opacity: 0; transform: translate(-4px, -22px) scale(1.4); }
+}
+
 /* ---------- About view ---------- */
 .about-view { position: relative; height: 100vh; min-height: 560px; overflow: hidden; }
 .orbits {

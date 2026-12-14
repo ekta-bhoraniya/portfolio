@@ -75,6 +75,60 @@ const socials = [
         </ul>
       </section>
 
+      <section class="hero burn-hero" id="burn" aria-label="Burn to reveal">
+        <div class="hero-frame">
+          <div class="burn-stack" role="img" aria-label="Stack of artworks — rest the cigarette on a photo to burn through to the next one">
+            <img class="burn-under" alt="" draggable="false" />
+            <canvas class="burn-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="hero-card" aria-hidden="true">
+          <div class="hero-title">
+            <span class="title-left">Product<br />Designer</span>
+            <span class="title-right">Design<br />Engineer</span>
+          </div>
+        </div>
+
+        <ul class="socials">
+          {socials.map((s) => (
+            <li>
+              <a href={s.href} aria-label={s.name}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" set:html={s.path} />
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div class="cig-cursor" aria-hidden="true">
+          <svg width="96" height="96" viewBox="0 0 96 96">
+            <defs>
+              <radialGradient id="cig-glow">
+                <stop offset="0" stop-color="#ffb347" stop-opacity="0.9" />
+                <stop offset="1" stop-color="#ff5a1f" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="cig-ember" x1="0" x2="1">
+                <stop offset="0" stop-color="#fff2b0" />
+                <stop offset="0.45" stop-color="#ff7a1a" />
+                <stop offset="1" stop-color="#5a2a1a" />
+              </linearGradient>
+            </defs>
+            <g class="cig-smoke" fill="none" stroke="#9a9a9a" stroke-linecap="round" stroke-width="1.4">
+              <path class="s1" d="M8 6c-3-4 3-6 0-10s3-6 0-10" />
+              <path class="s2" d="M10 4c-3-4 3-6 0-10s3-6 0-10" />
+            </g>
+            <circle class="cig-glow" cx="8" cy="8" r="9" fill="url(#cig-glow)" />
+            <g transform="translate(8 8) rotate(45)">
+              <rect x="0" y="-4.5" width="7" height="9" rx="1.5" fill="url(#cig-ember)" />
+              <rect x="7" y="-4.5" width="50" height="9" fill="#fbfaf7" stroke="#d6d3cc" stroke-width="0.6" />
+              <rect x="57" y="-4.5" width="24" height="9" fill="#d9894a" />
+              <path d="M61 -2.5h1M66 1h1M71 -1.5h1M76 2h1M64 3h1M73 -3h1" stroke="#a8602c" stroke-width="1" />
+              <rect x="57" y="-4.5" width="1.4" height="9" fill="#e9c27a" />
+            </g>
+          </svg>
+        </div>
+      </section>
+
       <section class="about-view" id="about">
         <svg class="orbits" viewBox="0 0 1000 1000" aria-hidden="true">
           <circle cx="500" cy="500" r="490" />
@@ -107,8 +161,16 @@ const socials = [
       import { createLineReveal } from '../scripts/lineReveal';
       import { createTicker } from '../scripts/ticker';
       import { createCarousel } from '../scripts/carousel';
+      import { createBurn } from '../scripts/burn';
 
       createCarousel(document.getElementById('carousel')!);
+      createBurn(document.getElementById('burn')!, [
+        '/hero/art-1.webp',
+        '/hero/art-2.webp',
+        '/hero/art-3.webp',
+        '/hero/art-4.webp',
+        '/hero/art-5.webp',
+      ]);
 
       const aboutView = document.getElementById('about')!;
       const reveal = createLineReveal(document.getElementById('about-text')!);
