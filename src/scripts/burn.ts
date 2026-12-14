@@ -21,6 +21,7 @@ const FRAG = `
 precision highp float;
 varying vec2 vUv;
 uniform sampler2D uImg;
+uniform sampler2D uScorch; // alpha = how long the flame has lingered here
 uniform vec2 uOrigin;     // burn start, 0..1 (y down)
 uniform float uProgress;  // 0..1
 uniform float uAspect;    // width / height of canvas
@@ -48,6 +49,17 @@ void main() {
   tuv += 0.5;
   vec4 col = texture2D(uImg, tuv);
   // Not burning: the photo is untouched.
+  // Scorch marks left by the lighter flame: brown heat stain → black char → specks of ember.
+  float sc = texture2D(uScorch, uv).a;
+  if (sc > 0.002) {
+    float grain = fbm(uv * 34.0 + 9.1);
+    float s2 = clamp(sc * 1.25 + (grain - 0.5) * 0.45 * sc, 0.0, 1.0);
+    col.rgb = mix(col.rgb, col.rgb * vec3(0.7, 0.47, 0.28), smoothstep(0.04, 0.35, s2) * 0.9);
+    col.rgb = mix(col.rgb, vec3(0.07, 0.04, 0.03), smoothstep(0.35, 0.65, s2));
+    float speck = step(0.62, noise(uv * 120.0)) * smoothstep(0.7, 0.95, s2);
+    float glow = 0.6 + 0.4 * noise(uv * 60.0 + uTime * 5.0);
+    col.rgb = mix(col.rgb, vec3(1.0, 0.45, 0.1), speck * glow * 0.85);
+  }
   if (uProgress <= 0.0) { gl_FragColor = col; return; }
 
   // Distance from the ignition point, made ragged with noise.
@@ -126,6 +138,58 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   let texReady = false;
+  // Scorch map: a small 2D canvas the flame paints into, uploaded on texture unit 1.
+  const SW = 160, SH = 224;
+  const scorch = document.createElement('canvas');
+  scorch.width = SW;
+  scorch.height = SH;
+  const sctx = scorch.getContext('2d')!;
+  const scorchTex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, scorchTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1i(gl.getUniformLocation(prog, 'uImg'), 0);
+  gl.uniform1i(gl.getUniformLocation(prog, 'uScorch'), 1);
+  let scorchDirty = true;
+  const clearScorch = () => {
+    sctx.clearRect(0, 0, SW, SH);
+    scorchDirty = true;
+  };
+  /** Darken the area under the flame; longer lingering → deeper char, plus stray char dots. */
+  const blot = (x: number, y: number, r: number, a: number) => {
+    const g = sctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(0,0,0,${a})`);
+    g.addColorStop(0.5, `rgba(0,0,0,${a * 0.6})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    sctx.fillStyle = g;
+    sctx.beginPath();
+    sctx.arc(x, y, r, 0, Math.PI * 2);
+    sctx.fill();
+  };
+  const paintScorch = (u: number, v: number, dt: number) => {
+    const x = u * SW, y = v * SH;
+    blot(x, y, SW * (0.045 + Math.random() * 0.02), Math.min(0.6, dt * 2.4));
+    // Small black dots spattered near the flame.
+    if (Math.random() < dt * 9) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = SW * (0.03 + Math.random() * 0.07);
+      blot(x + Math.cos(ang) * dist, y + Math.sin(ang) * dist, SW * (0.008 + Math.random() * 0.014), 0.9);
+    }
+    scorchDirty = true;
+  };
+  const uploadScorch = () => {
+    if (!scorchDirty) return;
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, scorchTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scorch);
+    gl.activeTexture(gl.TEXTURE0);
+    scorchDirty = false;
+  };
+
   const loadTop = () => {
     const im = imgs[top];
     const upload = () => {
@@ -170,6 +234,7 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
     burning = false;
     section.classList.remove('is-burning');
     top = (top + 1) % srcs.length;
+    clearScorch(); // the new photo starts unmarked
     loadTop();
     under.src = srcs[(top + 1) % srcs.length];
     // Don't chain burns: the cursor has to leave the photo and come back.
@@ -254,7 +319,15 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
   // ---- Loop ----
   const t0 = performance.now();
   let frameNo = 0;
+  let lastNow = performance.now();
   const frame = (now: number) => {
+    const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+    lastNow = now;
+    // A lit flame over the photo leaves scorch marks where it lingers.
+    if (over && !burning && !needsReenter) {
+      const r = canvas.getBoundingClientRect();
+      paintScorch((px - r.left) / r.width, (py - r.top) / r.height, dt);
+    }
     // Hold-to-ignite progress makes the flame grow; the flame is out after a burn.
     const hold = holdStart && !burning ? Math.min(1, (now - holdStart) / HOLD_MS) : 0;
     cursor.style.setProperty('--heat', hold.toFixed(3));
@@ -275,6 +348,7 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
       gl.uniform1f(uAspect, canvas.width / canvas.height);
       gl.uniform1f(uImgAspect, im.naturalWidth / im.naturalHeight);
       gl.uniform1f(uTime, (now - t0) / 1000);
+      uploadScorch();
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
