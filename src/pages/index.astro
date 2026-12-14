@@ -101,45 +101,84 @@ const socials = [
         </ul>
 
         <div class="lighter-cursor" aria-hidden="true">
-          <svg width="44" height="104" viewBox="0 0 44 104">
+          <!-- Brushed-steel windproof lighter, tilted; the flame stays upright. Hotspot = flame tip (40,6). -->
+          <svg width="96" height="140" viewBox="0 0 96 140">
             <defs>
+              <linearGradient id="lt-steel" x1="0" x2="1">
+                <stop offset="0" stop-color="#6f7378" />
+                <stop offset="0.12" stop-color="#c9ccd0" />
+                <stop offset="0.3" stop-color="#f4f5f6" />
+                <stop offset="0.5" stop-color="#a9adb2" />
+                <stop offset="0.72" stop-color="#e2e4e6" />
+                <stop offset="1" stop-color="#5d6166" />
+              </linearGradient>
+              <linearGradient id="lt-steel-dark" x1="0" x2="1">
+                <stop offset="0" stop-color="#4b4f54" />
+                <stop offset="0.45" stop-color="#b8bbbf" />
+                <stop offset="1" stop-color="#3f4247" />
+              </linearGradient>
+              <pattern id="lt-brush" width="2" height="6" patternUnits="userSpaceOnUse">
+                <rect width="0.6" height="6" fill="#000" opacity="0.07" />
+              </pattern>
+              <linearGradient id="lt-flame-outer" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stop-color="#ff9a2e" stop-opacity="0.2" />
+                <stop offset="0.25" stop-color="#ffb347" />
+                <stop offset="0.7" stop-color="#ff7a1a" />
+                <stop offset="1" stop-color="#ff4d0d" stop-opacity="0.6" />
+              </linearGradient>
+              <linearGradient id="lt-flame-core" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stop-color="#4f7dff" />
+                <stop offset="0.25" stop-color="#cfe0ff" />
+                <stop offset="0.45" stop-color="#fffbe6" />
+                <stop offset="1" stop-color="#ffe9a8" />
+              </linearGradient>
               <radialGradient id="lt-glow">
-                <stop offset="0" stop-color="#ffcf6b" stop-opacity="0.75" />
-                <stop offset="1" stop-color="#ff6a1f" stop-opacity="0" />
+                <stop offset="0" stop-color="#ffb84d" stop-opacity="0.55" />
+                <stop offset="1" stop-color="#ff7a1a" stop-opacity="0" />
               </radialGradient>
-              <linearGradient id="lt-flame" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0" stop-color="#3d6bff" />
-                <stop offset="0.18" stop-color="#9fc0ff" />
-                <stop offset="0.3" stop-color="#fff6c9" />
-                <stop offset="0.65" stop-color="#ffb02e" />
-                <stop offset="1" stop-color="#ff5a1a" />
-              </linearGradient>
-              <linearGradient id="lt-body" x1="0" x2="1">
-                <stop offset="0" stop-color="#c2271a" />
-                <stop offset="0.35" stop-color="#ff5a45" />
-                <stop offset="1" stop-color="#a81d12" />
-              </linearGradient>
-              <linearGradient id="lt-metal" x1="0" x2="1">
-                <stop offset="0" stop-color="#8d8f94" />
-                <stop offset="0.4" stop-color="#f1f2f4" />
-                <stop offset="1" stop-color="#7a7c80" />
-              </linearGradient>
+              <filter id="lt-soft" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="1.1" />
+              </filter>
+              <filter id="lt-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="3" dy="5" stdDeviation="3" flood-color="#000" flood-opacity="0.28" />
+              </filter>
             </defs>
-            <g class="lt-flame">
-              <circle cx="22" cy="20" r="18" fill="url(#lt-glow)" />
-              <path d="M22 2c5 8 9 13 9 20a9 9 0 0 1-18 0c0-7 4-12 9-20z" fill="url(#lt-flame)" />
-              <path d="M22 14c2.4 4 4 6.5 4 9.5a4 4 0 0 1-8 0c0-3 1.6-5.5 4-9.5z" fill="#fffbe8" opacity="0.85" />
+
+            <!-- lighter body, tilted around the chimney top -->
+            <g transform="translate(40 44) rotate(-22)" filter="url(#lt-shadow)">
+              <!-- open lid, standing behind on the hinge side -->
+              <path d="M19 26 V-2 a4 4 0 0 1 4 -4 H38 a4 4 0 0 1 4 4 V26 Z" fill="url(#lt-steel-dark)" />
+              <path d="M19 26 V-2 a4 4 0 0 1 4 -4 H38 a4 4 0 0 1 4 4 V26 Z" fill="url(#lt-brush)" />
+              <rect x="17" y="22" width="6" height="6" rx="1.5" fill="#55595e" />
+              <!-- chimney with wind holes -->
+              <rect x="-11" y="0" width="24" height="24" rx="1" fill="url(#lt-steel)" />
+              <g fill="#2b2e32">
+                <circle cx="-6" cy="7" r="1.6" /><circle cx="0" cy="7" r="1.6" /><circle cx="6" cy="7" r="1.6" />
+                <circle cx="-6" cy="14" r="1.6" /><circle cx="0" cy="14" r="1.6" /><circle cx="6" cy="14" r="1.6" />
+              </g>
+              <!-- striker wheel -->
+              <rect x="12" y="2" width="6" height="13" rx="3" fill="#3a3d41" />
+              <path d="M13 4.5h4M13 7h4M13 9.5h4M13 12h4" stroke="#8c9095" stroke-width="0.7" />
+              <!-- wick -->
+              <path d="M0 0 q-1 -3 0.5 -5" stroke="#2a1f18" stroke-width="1.6" fill="none" stroke-linecap="round" />
+              <!-- case -->
+              <rect x="-15" y="24" width="57" height="70" rx="6" fill="url(#lt-steel)" />
+              <rect x="-15" y="24" width="57" height="70" rx="6" fill="url(#lt-brush)" />
+              <path d="M-15 30 H42" stroke="#4a4e53" stroke-width="0.8" opacity="0.6" />
+              <rect x="-9" y="34" width="4" height="54" rx="2" fill="#fff" opacity="0.35" />
+              <rect x="-15" y="24" width="57" height="70" rx="6" fill="none" stroke="#3c4045" stroke-width="0.8" />
             </g>
-            <!-- metal hood with wind holes and striker wheel -->
-            <rect x="10" y="32" width="22" height="16" rx="2" fill="url(#lt-metal)" />
-            <circle cx="15" cy="37" r="1.3" fill="#5c5e62" />
-            <circle cx="21" cy="37" r="1.3" fill="#5c5e62" />
-            <circle cx="27" cy="37" r="1.3" fill="#5c5e62" />
-            <rect x="31" y="36" width="7" height="9" rx="3" fill="#6d6f73" />
-            <path d="M32 38h5M32 40.5h5M32 43h5" stroke="#9fa1a5" stroke-width="0.8" />
-            <!-- body -->
-            <rect x="8" y="47" width="28" height="54" rx="5" fill="url(#lt-body)" />
-            <rect x="12" y="51" width="3" height="46" rx="1.5" fill="#fff" opacity="0.25" />
+
+            <!-- flame: always upright -->
+            <g class="lt-flame">
+              <g class="lt-flicker">
+                <ellipse cx="40" cy="26" rx="20" ry="24" fill="url(#lt-glow)" />
+                <path d="M40 4 C47 14 52 22 52 31 C52 39 46.5 44 40 44 C33.5 44 28 39 28 31 C28 22 33 14 40 4 Z"
+                  fill="url(#lt-flame-outer)" filter="url(#lt-soft)" />
+                <path d="M40 15 C44 21 46.5 26 46.5 32 C46.5 37.5 43.5 41 40 41 C36.5 41 33.5 37.5 33.5 32 C33.5 26 36 21 40 15 Z"
+                  fill="url(#lt-flame-core)" filter="url(#lt-soft)" />
+              </g>
+            </g>
           </svg>
         </div>
       </section>
