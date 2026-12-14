@@ -74,7 +74,8 @@ a { color: inherit; text-decoration: none; }
   display: none; will-change: transform;
 }
 .burn-hero.has-lighter .lighter-cursor { display: block; }
-.lighter-cursor svg { display: block; transform: translate(-40px, -6px); overflow: visible; }
+/* ~0.75 cm long: drawn at 0.3x, hotspot (flame tip) at 40,6 in SVG units. */
+.lighter-cursor svg { display: block; transform: translate(-12px, -1.8px); overflow: visible; }
 .lt-flame {
   transform-origin: 40px 44px;
   transform: scale(calc(0.8 + var(--heat) * 0.4));
