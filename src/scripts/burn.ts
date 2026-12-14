@@ -172,7 +172,7 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
   };
   const paintScorch = (u: number, v: number, dt: number) => {
     const x = u * SW, y = v * SH;
-    blot(x, y, SW * (0.0225 + Math.random() * 0.01), Math.min(0.6, dt * 1.44));
+    blot(x, y, SW * (0.045 + Math.random() * 0.02), Math.min(0.6, dt * 1.44));
     // Small black dots spattered near the flame.
     if (Math.random() < dt * 5.4) {
       const ang = Math.random() * Math.PI * 2;
