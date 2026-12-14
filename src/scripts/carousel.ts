@@ -24,7 +24,16 @@ export function createCarousel(root: HTMLElement) {
     const p = pos - drag;
     slides.forEach((s, i) => {
       const rel = wrap(i - p);
-      s.style.transform = `translate3d(${rel * 100}%,0,0)`;
+      // Spin: the outgoing card shrinks and turns away while the incoming one
+      // grows and turns to face the viewer.
+      const r = Math.min(1, Math.abs(rel));
+      const ease = r * r * (3 - 2 * r);
+      const scale = 1 - 0.42 * ease;
+      const x = rel * 58; // % of card width
+      const turn = -Math.sign(rel) * 38 * ease; // degrees
+      s.style.transform = `translate3d(${x}%,0,0) rotateY(${turn}deg) scale(${scale})`;
+      s.style.opacity = String(Math.max(0, 1 - Math.max(0, Math.abs(rel) - 0.6) * 2.5));
+      s.style.zIndex = String(100 - Math.round(Math.abs(rel) * 10));
       s.setAttribute('aria-hidden', String(Math.round(wrap(i - index)) !== 0));
     });
   };
@@ -36,7 +45,7 @@ export function createCarousel(root: HTMLElement) {
 
   const tick = () => {
     if (!dragging) {
-      pos += (index - pos) * 0.14;
+      pos += (index - pos) * 0.1;
       if (Math.abs(index - pos) < 0.0005) pos = index;
     }
     render();
