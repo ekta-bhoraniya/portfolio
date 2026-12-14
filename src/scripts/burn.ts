@@ -224,8 +224,36 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
   section.addEventListener('pointercancel', release);
   stack.addEventListener('contextmenu', (e) => e.preventDefault());
 
+  // ---- Coverage probe ----
+  // The same shader drawn into a tiny offscreen target; if no pixel is left,
+  // the photo has fully burned away and the burn ends right then.
+  const PW = 64, PH = 90;
+  const probeTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, probeTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, PW, PH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  const probeFb = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, probeFb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, probeTex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  const probePx = new Uint8Array(PW * PH * 4);
+  const photoGone = () => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, probeFb);
+    gl.viewport(0, 0, PW, PH);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.readPixels(0, 0, PW, PH, gl.RGBA, gl.UNSIGNED_BYTE, probePx);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    for (let i = 3; i < probePx.length; i += 4) if (probePx[i] > 8) return false;
+    return true;
+  };
+
   // ---- Loop ----
   const t0 = performance.now();
+  let frameNo = 0;
   const frame = (now: number) => {
     // Hold-to-ignite progress makes the flame grow; the flame is out after a burn.
     const hold = holdStart && !burning ? Math.min(1, (now - holdStart) / HOLD_MS) : 0;
@@ -234,10 +262,10 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
     if (hold >= 1) ignite();
 
     let prog = 0;
+    let k = 0;
     if (burning) {
-      const k = Math.min(1, (now - burnStart) / BURN_MS);
+      k = Math.min(1, (now - burnStart) / BURN_MS);
       prog = k * k * (1.4 - 0.4 * k); // slow catch, then spreads
-      if (k >= 1) finish();
     }
 
     if (texReady) {
@@ -250,7 +278,10 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
+      // End the burn the moment nothing of the photo is left on screen.
+      frameNo++;
+      if (burning && (k >= 1 || (k > 0.15 && frameNo % 2 === 0 && photoGone()))) finish();
+    } else if (burning && k >= 1) finish();
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
