@@ -149,6 +149,7 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
   let origin = [0.5, 0.5];
   let holdStart = 0; // 0 = not holding
   let over = false;
+  let needsReenter = false;
   let px = 0, py = 0;
 
   const ignite = () => {
@@ -166,8 +167,9 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
     top = (top + 1) % srcs.length;
     loadTop();
     under.src = srcs[(top + 1) % srcs.length];
-    // Re-arm if the cigarette is still resting on the photo.
-    holdStart = over ? performance.now() : 0;
+    // Don't chain burns: the cursor has to leave the photo and come back.
+    holdStart = 0;
+    needsReenter = over;
   };
 
   const insideStack = (x: number, y: number) => {
@@ -180,8 +182,10 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
     py = y;
     cursor.style.transform = `translate3d(${x}px,${y}px,0)`;
     const now = insideStack(x, y);
-    if (now && !over && !burning) holdStart = performance.now();
-    if (!now) holdStart = 0;
+    if (!now) {
+      holdStart = 0;
+      needsReenter = false;
+    } else if (!over && !burning && !needsReenter) holdStart = performance.now();
     over = now;
   };
 
@@ -202,6 +206,7 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
     px = e.clientX;
     py = e.clientY;
     over = insideStack(px, py);
+    needsReenter = false;
     holdStart = over && !burning ? performance.now() : 0;
   });
   const release = (e: PointerEvent) => {
