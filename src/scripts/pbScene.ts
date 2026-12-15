@@ -66,6 +66,7 @@ export function createPbScene(track: HTMLElement, stage: HTMLElement, opts: Opti
   let focus = { x: 0, y: 0 };
   let zMax = 30;
   let frameShift = 0;
+  let rows: Element | null = null; // the text rows inside the letters
 
   const el = (tag: string, attrs: Record<string, string | number>, parent?: Element) => {
     const n = document.createElementNS(SVG, tag);
@@ -149,14 +150,15 @@ export function createPbScene(track: HTMLElement, stage: HTMLElement, opts: Opti
       id: 'pb-rows', patternUnits: 'userSpaceOnUse', x: x0, y: to[0].y, width: tileW, height: tileH,
     }, defs);
     el('rect', { width: tileW, height: tileH, fill: '#000' }, pat);
+    rows = el('g', { fill: '#fff', 'fill-opacity': 0 }, pat);
     let y = 0;
     ROWS.forEach((r, i) => {
       const size = r.size * unit;
       y += size * 0.92;
       const t = el('text', {
-        x: -size * (2 + i * 3.1), y: y - size * 0.1, 'font-size': size, fill: '#5c5c5c',
+        x: -size * (2 + i * 3.1), y: y - size * 0.1, 'font-size': size,
         ...font, 'letter-spacing': size * 0.01,
-      }, pat);
+      }, rows);
       const reps = Math.ceil(tileW / (r.text.length * 0.42 * size)) + 2;
       t.textContent = Array(reps).fill(r.text).join('  ');
     });
@@ -252,8 +254,10 @@ export function createPbScene(track: HTMLElement, stage: HTMLElement, opts: Opti
 
     // B: the textured copy fades in over the solid words, then the dive.
     const fade = range(p, 0.15, 0.2);
-    card.style.opacity = String(1 - fade);
+    card.style.opacity = fade < 1 ? '1' : '0'; // stays solid beneath until the copy is fully in
     svg.style.opacity = String(fade);
+    // The rows surface slowly inside the black letters, up to white at 20%.
+    rows?.setAttribute('fill-opacity', (0.2 * smooth(range(p, 0.17, 0.36))).toFixed(4));
     const zt = smooth(range(p, 0.2, 0.66));
     const z = Math.pow(zMax, zt);
     const m = smooth(clamp(zt / 0.55));
