@@ -31,7 +31,7 @@ const socials = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ekta — Product Designer & Design Engineer</title>
+    <title>Ekta — Product Builder</title>
   </head>
   <body>
     <header class="site-header">
@@ -59,8 +59,8 @@ const socials = [
 
         <div class="hero-card">
           <h1 class="hero-title">
-            <span class="title-left">Product<br />Designer</span>
-            <span class="title-right">Design<br />Engineer</span>
+            <span class="title-left">Product</span>
+            <span class="title-right">Builder</span>
           </h1>
         </div>
 
@@ -75,6 +75,8 @@ const socials = [
         </ul>
       </section>
 
+      <div class="pb-track" id="pb-track">
+      <span class="pb-anchor" id="about" aria-hidden="true"></span>
       <section class="hero burn-hero" id="burn" aria-label="Burn to reveal">
         <div class="hero-frame">
           <div class="burn-stack" role="img" aria-label="Stack of artworks — hold the lit lighter on a photo to burn through to the next one">
@@ -85,8 +87,8 @@ const socials = [
 
         <div class="hero-card" aria-hidden="true">
           <div class="hero-title">
-            <span class="title-left">Product<br />Designer</span>
-            <span class="title-right">Design<br />Engineer</span>
+            <span class="title-left">Product</span>
+            <span class="title-right">Builder</span>
           </div>
         </div>
 
@@ -181,16 +183,16 @@ const socials = [
             </g>
           </svg>
         </div>
-      </section>
 
-      <section class="about-view" id="about">
-        <svg class="orbits" viewBox="0 0 1000 1000" aria-hidden="true">
-          <circle cx="500" cy="500" r="490" />
-          <circle cx="500" cy="500" r="430" />
-        </svg>
-        <canvas class="star-canvas" id="star-canvas" aria-label="Interactive 3D star — drag to spin"></canvas>
+        <div class="pb-fall" aria-hidden="true">
+          <span class="pb-line pb-fe">Frontend Engineer</span>
+          <span class="pb-line pb-pm">Product Manager</span>
+          <span class="pb-line pb-pd">Product Designer</span>
+          <span class="pb-line pb-pb">Product Builder</span>
+        </div>
 
-        <div class="about">
+        <div class="pb-about" aria-label="About me">
+          <h2 class="pb-about-title" id="about-title">About me</h2>
           <p class="about-text" id="about-text">
             7+ years of designing delightful experiences that achieve business outcomes. Built B2B and B2C products
             in Web3, AI, hiring, fintech, health tech, retail, etc. I excel at bridging the gap between design,
@@ -208,17 +210,19 @@ const socials = [
           </div>
         </div>
       </section>
+      </div>
     </main>
 
     <script>
-      import { initStar } from '../scripts/star';
       import { createLineReveal } from '../scripts/lineReveal';
       import { createTicker } from '../scripts/ticker';
       import { createCarousel } from '../scripts/carousel';
       import { createBurn } from '../scripts/burn';
+      import { createPbScene } from '../scripts/pbScene';
 
       createCarousel(document.getElementById('carousel')!);
-      createBurn(document.getElementById('burn')!, [
+      const stage = document.getElementById('burn')!;
+      const burn = createBurn(stage, [
         '/hero/art-1.webp',
         '/hero/art-2.webp',
         '/hero/art-3.webp',
@@ -226,19 +230,17 @@ const socials = [
         '/hero/art-5.webp',
       ]);
 
-      const aboutView = document.getElementById('about')!;
-      const reveal = createLineReveal(document.getElementById('about-text')!);
+      const title = createLineReveal(document.getElementById('about-title')!);
+      const text = createLineReveal(document.getElementById('about-text')!);
       createTicker(document.getElementById('ticker')!);
-      new IntersectionObserver(
-        ([entry]) => {
-          reveal.set(entry.isIntersecting);
-          aboutView.classList.toggle('is-shown', entry.isIntersecting);
-        },
-        { threshold: 0.35 },
-      ).observe(aboutView);
 
-      // Star sits in its left-hand pose in the about view.
-      initStar(document.getElementById('star-canvas') as HTMLCanvasElement, { getProgress: () => 1 });
+      createPbScene(document.getElementById('pb-track')!, stage, {
+        onBurnActive: (on) => burn.setActive(on),
+        onAbout: (on) => {
+          title.set(on);
+          text.set(on);
+        },
+      });
     </script>
   </body>
 </html>

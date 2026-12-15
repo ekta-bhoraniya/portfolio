@@ -220,6 +220,7 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
   let over = false;
   let needsReenter = false;
   let px = 0, py = 0;
+  let active = true; // false while the scroll scene has taken over the stage
 
   const ignite = () => {
     const r = canvas.getBoundingClientRect();
@@ -259,11 +260,24 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
     over = now;
   };
 
+  /** Turn the lighter off and on while the stage is used by the scroll scene. */
+  const setActive = (on: boolean) => {
+    if (on === active) return;
+    active = on;
+    if (!on) {
+      section.classList.remove('has-lighter');
+      over = false;
+      holdStart = 0;
+    }
+  };
+
   section.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') onMove(e.clientX, e.clientY);
+    if (e.pointerType !== 'mouse' || !active) return;
+    if (fine) section.classList.add('has-lighter');
+    onMove(e.clientX, e.clientY);
   });
   section.addEventListener('pointerenter', (e) => {
-    if (e.pointerType === 'mouse' && fine) section.classList.add('has-lighter');
+    if (e.pointerType === 'mouse' && fine && active) section.classList.add('has-lighter');
   });
   section.addEventListener('pointerleave', () => {
     section.classList.remove('has-lighter');
@@ -272,7 +286,7 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
   });
   // Touch: press and hold on the photo.
   section.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse') return;
+    if (e.pointerType === 'mouse' || !active) return;
     px = e.clientX;
     py = e.clientY;
     over = insideStack(px, py);
@@ -359,4 +373,5 @@ export function createBurn(section: HTMLElement, srcs: string[]) {
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+  return { setActive };
 }
