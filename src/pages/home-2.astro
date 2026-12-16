@@ -7,17 +7,19 @@ import dribbble from '@phosphor-icons/core/assets/regular/dribbble-logo.svg?raw'
 import github from '@phosphor-icons/core/assets/regular/github-logo.svg?raw';
 import envelope from '@phosphor-icons/core/assets/regular/envelope-simple.svg?raw';
 
-// About bubbles (design px): centre x, centre y, diameter. Listed in pop order.
-// These become the companies later.
-const dots = [
-  [894.2, 419, 360],
-  [852.5, 717.2, 190],
-  [721.5, 610.5, 105],
-  [924.5, 843.8, 57.6],
-  [1242.7, 797, 568.8],
-  [1159.2, 437.8, 134],
-  [1300.4, 302.4, 235],
+// About bubbles (design px): centre x, centre y, diameter, listed in pop order.
+// Each is a company; hovering one fills it with the brand colour and shows the
+// logo, name and segment · industry.
+const companies = [
+  { x: 894.2, y: 419, d: 360, name: 'meinGPT', tag: 'B2B', industry: 'AI', logo: 'meingpt', bg: '#0c31e9', sub: 'rgba(255,255,255,0.72)' },
+  { x: 852.5, y: 717.2, d: 190, name: 'ProArch', tag: 'B2B', industry: 'Consulting', logo: 'proarch', bg: '#122a3d', sub: 'rgba(255,255,255,0.7)' },
+  { x: 721.5, y: 610.5, d: 105, name: 'Flexiple', tag: 'B2B', industry: 'Recruitment', logo: 'flexiple', bg: '#1a1a1a', sub: 'rgba(255,255,255,0.7)' },
+  { x: 1242.7, y: 797, d: 568.8, name: 'FactSet', tag: 'B2B', industry: 'Fintech', logo: 'factset', bg: '#002856', sub: 'rgba(190,225,255,0.85)' },
+  { x: 1159.2, y: 437.8, d: 134, name: 'KiranaClub', tag: 'B2C', industry: 'Retail', logo: 'kiranaclub', bg: '#d94f2a', sub: 'rgba(255,255,255,0.8)' },
+  { x: 1300.4, y: 302.4, d: 235, name: 'DcentraLab', tag: 'B2C', industry: 'Web3', logo: 'dcentralab', bg: '#000000', sub: 'rgba(255,255,255,0.7)' },
 ];
+// Size a bubble grows to on hover (design px): big enough to read, never huge.
+const grown = (d: number) => Math.round(Math.max(250, Math.min(d * 1.18, d + 90)));
 
 const socials = [
   { name: 'LinkedIn', href: '#', icon: linkedin },
@@ -96,11 +98,23 @@ const socials = [
               in Web3, AI, hiring, fintech, health tech, retail, etc. I excel at bridging the gap between design,
               technology and business needs.
             </p>
-            <div class="h2-dots" aria-hidden="true">
-              {dots.map(([x, y, d], i) => (
-                <span class="h2-dot" style={`--x:${x};--y:${y};--d:${d};--i:${i}`} />
-              ))}
-            </div>
+            <ul class="h2-dots" id="h2-dots" aria-label="Companies I've worked with">
+              {companies.map((c, i) => {
+                const h = grown(c.d);
+                return (
+                  <li class="h2-dot" style={`--x:${c.x};--y:${c.y};--d:${c.d};--h:${h};--i:${i};--bg:${c.bg};--sub:${c.sub}`}
+                      data-x={c.x} data-y={c.y} data-d={c.d} data-h={h}>
+                    <span class="h2-co" tabindex="0" aria-label={`${c.name}, ${c.tag}, ${c.industry}`}>
+                      <span class="h2-co-in" aria-hidden="true">
+                        <img class="h2-co-logo" src={`/home2/logos/${c.logo}.webp`} alt="" draggable="false" />
+                        <span class="h2-co-name">{c.name}</span>
+                        <span class="h2-co-tag">{c.tag}<i></i>{c.industry}</span>
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
       </section>
@@ -109,6 +123,7 @@ const socials = [
 
     <script>
       import { createLineReveal } from '../scripts/lineReveal';
+      import { createCompanyBubbles } from '../scripts/companyBubbles';
       /*
        * Pinned intro: as you scroll, the framed portrait scrolls up and out while
        * PRODUCT and BUILDER glide together into one centred line. Font size never
@@ -188,6 +203,7 @@ const socials = [
       };
       const aboutText = createLineReveal(document.getElementById('h2-about-text')!);
       let aboutOn = false;
+      const companies = createCompanyBubbles(document.getElementById('h2-dots')!);
       const renderBubble = (q: number) => {
         // Starts slowly, then speeds up as it sweeps to the top left.
         const e = q < 1 ? Math.pow(q, 2.6) : 1;
@@ -199,8 +215,8 @@ const socials = [
         ink.style.visibility = bubble.style.visibility;
         document.body.classList.toggle('is-light', q >= 0.999);
         // Fully cream: ABOUT ME, then the paragraph, then the bubbles pop in.
-        if (q >= 0.999 && !aboutOn) { aboutOn = true; hero.classList.add('is-about'); aboutText.set(true); }
-        else if (q < 0.9 && aboutOn) { aboutOn = false; hero.classList.remove('is-about'); aboutText.set(false); }
+        if (q >= 0.999 && !aboutOn) { aboutOn = true; hero.classList.add('is-about'); aboutText.set(true); companies.enable(true); }
+        else if (q < 0.9 && aboutOn) { aboutOn = false; hero.classList.remove('is-about'); aboutText.set(false); companies.enable(false); }
       };
 
       const render = () => {
@@ -393,17 +409,48 @@ const socials = [
     transition: transform 0.9s cubic-bezier(0.19, 1, 0.22, 1) calc(0.2s + var(--i) * 0.08s), opacity 0.5s ease calc(0.2s + var(--i) * 0.08s);
   }
 
-  /* Bubbles pop in one by one after the text. */
+  /* Bubbles pop in one by one after the text. Each <li> is a zero-size point at the
+     bubble's centre; the circle inside is laid out at its hovered size (--h) and
+     scaled down by the script, so the logo and text stay crisp when it grows. */
+  .h2-dots { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
   .h2-dot {
-    position: absolute; border-radius: 50%; background: #e5e5e5;
-    left: calc((var(--x) - var(--d) / 2) * var(--s)); top: calc((var(--y) - var(--d) / 2) * var(--s));
-    width: calc(var(--d) * var(--s)); height: calc(var(--d) * var(--s));
+    position: absolute; width: 0; height: 0;
+    left: calc(var(--x) * var(--s)); top: calc(var(--y) * var(--s));
     transform: scale(0); transition: transform 0.25s ease-in;
   }
   .is-about .h2-dot {
     transform: none;
     transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) calc(1.1s + var(--i) * 0.14s);
   }
+  .h2-co {
+    position: absolute; left: calc(var(--h) * var(--s) / -2); top: calc(var(--h) * var(--s) / -2);
+    width: calc(var(--h) * var(--s)); height: calc(var(--h) * var(--s));
+    border-radius: 50%; background: #e5e5e5; outline: none;
+    display: flex; align-items: center; justify-content: center;
+    transform: scale(calc(var(--d) / var(--h))); will-change: transform;
+    transition: background-color 0.35s ease;
+  }
+  .is-about .h2-co { pointer-events: auto; cursor: pointer; }
+  .h2-dot.is-on .h2-co { background: var(--bg); }
+  .h2-dot.is-on { z-index: 2; }
+  .h2-co-in {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    font-family: 'Mona Sans Variable', system-ui, sans-serif; color: #fff; white-space: nowrap;
+    --u: calc(clamp(250, var(--h), 540) * var(--s) / 250);
+    opacity: 0; transform: translateY(calc(10 * var(--u))) scale(0.96);
+    transition: opacity 0.2s ease, transform 0.3s ease;
+  }
+  .h2-dot.is-on .h2-co-in {
+    opacity: 1; transform: none;
+    transition: opacity 0.35s ease 0.08s, transform 0.55s cubic-bezier(0.19, 1, 0.22, 1) 0.08s;
+  }
+  .h2-co-logo { display: block; height: calc(56 * var(--u)); width: auto; max-width: calc(110 * var(--u)); object-fit: contain; margin-bottom: calc(18 * var(--u)); }
+  .h2-co-name { font-weight: 500; font-size: calc(26 * var(--u)); line-height: 1.1; letter-spacing: -0.01em; }
+  .h2-co-tag {
+    display: flex; align-items: center; gap: calc(6 * var(--u)); margin-top: calc(8 * var(--u));
+    font-weight: 500; font-size: calc(15 * var(--u)); color: var(--sub);
+  }
+  .h2-co-tag i { width: calc(4 * var(--u)); height: calc(4 * var(--u)); border-radius: 50%; background: currentColor; }
   @media (prefers-reduced-motion: reduce) {
     .h2-mask > span, .h2-about-text :global(.line-inner), .h2-dot { transition: none !important; }
   }
