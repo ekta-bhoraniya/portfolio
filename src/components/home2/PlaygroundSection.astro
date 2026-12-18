@@ -41,12 +41,12 @@ const altFor = (file: string) => {
 <style>
   /* The word, then the ticker. Sizes in design px (1440 × 1024 frame).
      Top: 120 of white below the lowest About me bubble, which runs 58 past
-     the section edge (so 178 from the edge). Bottom: 120 below the ticker. */
+     the section edge (so 178 from the edge). Bottom: 200 below the ticker. */
   .playground {
     position: relative; overflow: hidden;
-    padding: calc(178 * var(--s)) 0 calc(120 * var(--s));
+    padding: calc(178 * var(--s)) 0 calc(200 * var(--s));
     display: flex; flex-direction: column;
-    gap: calc(56 * var(--s));
+    gap: calc(104 * var(--s));
     background: var(--color-bg); color: var(--color-text);
   }
   .playground__title {
