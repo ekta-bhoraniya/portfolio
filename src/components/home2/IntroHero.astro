@@ -58,8 +58,11 @@ const roles = [
 </script>
 
 <style>
-  .intro-track { position: relative; height: 420vh; }
+  /* Above the next section, so About me's bubbles can run over it. */
+  .intro-track { position: relative; z-index: var(--z-raised); height: 420vh; }
   .intro { position: sticky; top: 0; height: 100vh; overflow: hidden; color: var(--color-text-inverse); }
+  /* Once the cover fills the screen, only clip sideways (no horizontal scroll). */
+  .intro:global(.is-open) { overflow-x: clip; overflow-y: visible; }
   .intro__mat, .intro__left, .intro__right { will-change: transform; }
 
   /* Mat: 72 left/right, 120 top/bottom around the 450 × 600 frame. */

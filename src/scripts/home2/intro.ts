@@ -97,10 +97,14 @@ export function createIntro() {
     // Starts slowly, then speeds up as it sweeps to the top left.
     const e = q < 1 ? Math.pow(q, 2.6) : 1;
     const rad = e * bc.r;
-    bubble.style.clipPath = `circle(${rad.toFixed(1)}px at ${bc.x.toFixed(1)}px ${bc.y.toFixed(1)}px)`;
+    // Once it fills the screen, drop the clip and let About me run past the
+    // bottom edge, so its bubbles carry on into the next section (one canvas).
+    const full = q >= 0.999;
+    bubble.style.clipPath = full ? 'none' : `circle(${rad.toFixed(1)}px at ${bc.x.toFixed(1)}px ${bc.y.toFixed(1)}px)`;
+    hero.classList.toggle('is-open', full);
     bubble.style.visibility = rad > 0.5 ? 'visible' : 'hidden';
     // The pinned stage is viewport-sized, so the same circle clips the menu copy.
-    ink.style.clipPath = bubble.style.clipPath;
+    ink.style.clipPath = full ? '' : bubble.style.clipPath;
     ink.style.visibility = bubble.style.visibility;
     document.body.classList.toggle('is-light', q >= 0.999);
     // Fully cream: ABOUT ME, then the paragraph, then the bubbles pop in.
