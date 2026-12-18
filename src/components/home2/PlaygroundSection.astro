@@ -39,11 +39,13 @@ const altFor = (file: string) => {
 </script>
 
 <style>
-  /* One screen: the word near the top, the ticker filling the space below it.
-     Sizes in design px (1440 × 1024 frame). */
+  /* The word, then the ticker. Sizes in design px (1440 × 1024 frame).
+     Top: 220 of white below the lowest About me bubble, which runs 58 past
+     the section edge (so 278 from the edge). Bottom: 220 below the ticker. */
   .playground {
-    position: relative; height: 100vh; overflow: hidden;
-    display: flex; flex-direction: column; justify-content: center;
+    position: relative; overflow: hidden;
+    padding: calc(278 * var(--s)) 0 calc(220 * var(--s));
+    display: flex; flex-direction: column;
     gap: calc(56 * var(--s));
     background: var(--color-bg); color: var(--color-text);
   }
