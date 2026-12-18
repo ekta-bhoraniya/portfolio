@@ -1,9 +1,10 @@
 ---
 /*
  * Testimonial: a blue panel pinned under the end of Playground. As you scroll,
- * the white Playground slides up off it like a curtain; once the blue is fully
- * uncovered the panel stays put while the quote lights up word by word, from
- * blue-300 to white (scripts/home2/testimonial.ts). Then the page scrolls on.
+ * the white Playground slides up off it like a curtain. The quote lights up word
+ * by word, from blue-300 to white, starting as the curtain starts moving: about
+ * half is lit when the curtain leaves, the rest while the panel stays put
+ * (scripts/home2/testimonial.ts). Then the page scrolls on.
  *
  * Content: src/data/testimonials.ts (the first entry).
  */
@@ -33,12 +34,13 @@ const words = `\u201C${t.quote}\u201D`.split(/\s+/);
 <style>
   /* The track starts one screen early, behind Playground (it sits under the page's
      other sections), so the panel is pinned there before the curtain moves.
-     Height: 1 screen of curtain + 1.4 of highlighting + 0.2 hold + the panel. */
+     --highlight: screens of scroll the words take, counted from when the curtain
+     starts (the curtain itself takes 1). Height: highlighting + 0.2 hold + the panel. */
   .testimonial {
-    --highlight: 1.4; --hold: 0.2;
+    --highlight: 2.1; --hold: 0.2;
     position: relative; z-index: -1;
     margin-top: -100vh;
-    height: calc((2 + var(--highlight) + var(--hold)) * 100vh);
+    height: calc((1 + var(--highlight) + var(--hold)) * 100vh);
     background: var(--color-blue); color: var(--color-text-inverse);
   }
   .testimonial__panel {
