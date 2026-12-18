@@ -1,0 +1,56 @@
+---
+/*
+ * Testimonial: a blue panel pinned under the end of Playground. As you scroll,
+ * the white Playground slides up off it like a curtain; once the blue is fully
+ * uncovered the panel stays put while the quote lights up word by word, from
+ * blue-300 to white (scripts/home2/testimonial.ts). Then the page scrolls on.
+ *
+ * Content: src/data/testimonials.ts (the first entry).
+ */
+import { testimonials } from '../../data/testimonials';
+const t = testimonials[0];
+const words = `\u201C${t.quote}\u201D`.split(/\s+/);
+---
+<section class="testimonial" id="testimonial" aria-label="Testimonial">
+  <div class="testimonial__panel">
+    <figure class="testimonial__body">
+      <blockquote class="testimonial__quote text-quote" aria-label={t.quote}>
+        {words.map((w, i) => <>{i > 0 && ' '}<span class="testimonial__word" aria-hidden="true">{w}</span></>)}
+      </blockquote>
+      <figcaption class="testimonial__by">
+        <span class="text-h5">{t.name}</span>
+        <span class="text-h5 text-inverse-muted">{t.role}</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  import { createTestimonial } from '../../scripts/home2/testimonial';
+  createTestimonial(document.getElementById('testimonial')!);
+</script>
+
+<style>
+  /* The track starts one screen early, behind Playground (it sits under the page's
+     other sections), so the panel is pinned there before the curtain moves.
+     Height: 1 screen of curtain + 1.4 of highlighting + 0.2 hold + the panel. */
+  .testimonial {
+    --highlight: 1.4; --hold: 0.2;
+    position: relative; z-index: -1;
+    margin-top: -100vh;
+    height: calc((2 + var(--highlight) + var(--hold)) * 100vh);
+    background: var(--color-blue); color: var(--color-text-inverse);
+  }
+  .testimonial__panel {
+    position: sticky; top: 0; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .testimonial__body {
+    margin: 0; width: calc(1110 * var(--s)); text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: calc(40 * var(--s));
+  }
+  .testimonial__word { color: var(--color-text-inverse-dim); transition: color 0.2s ease-out; }
+  .testimonial__word:global(.is-lit) { color: var(--color-text-inverse); }
+  .testimonial__by { display: flex; flex-direction: column; align-items: center; gap: calc(12 * var(--s)); }
+  @media (prefers-reduced-motion: reduce) { .testimonial__word { transition: none; } }
+</style>

@@ -5,6 +5,7 @@
  *   .text-display  PRODUCT BUILDER, PLAYGROUND
  *   .text-h1       Equation roles (FRONTEND ENGINEER …)
  *   .text-h2       Section titles (ABOUT ME)
+ *   .text-quote    Testimonial quote (condensed, sentence case)
  *   .text-h3 … h6  Sub-headings (h4: company names)
  *   .text-body-lg  Intro paragraphs
  *   .text-body     Running text
@@ -25,6 +26,11 @@
 .text-h1      { font-size: calc(var(--fs-h1) * var(--type-scale)); line-height: 0.9; letter-spacing: -0.02em; }
 .text-h2      { font-size: calc(var(--fs-h2) * var(--type-scale)); line-height: 1.4; letter-spacing: -0.01em; }
 
+.text-quote {
+  font-family: var(--font-sans); font-weight: 800; font-stretch: 75%; margin: 0;
+  font-size: calc(var(--fs-quote) * var(--type-scale)); line-height: 1.4; letter-spacing: -0.01em;
+}
+
 .text-h3, .text-h4, .text-h5, .text-h6 { font-family: var(--font-sans); margin: 0; }
 .text-h3 { font-size: calc(var(--fs-h3) * var(--type-scale)); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
 .text-h4 { font-size: calc(var(--fs-h4) * var(--type-scale)); font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; }
@@ -42,3 +48,4 @@
 /* Colour helpers for text. */
 .text-muted { color: var(--color-text-muted); }
 .text-inverse { color: var(--color-text-inverse); }
+.text-inverse-muted { color: var(--color-text-inverse-muted); }

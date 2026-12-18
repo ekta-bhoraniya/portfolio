@@ -28,4 +28,9 @@ import { nav } from '../../data/site';
   :global(.site-header--ink) { z-index: var(--z-header-ink); visibility: hidden; }
   :global(.site-header--ink) a { pointer-events: none; }
   :global(body.is-light .site-header--ink) { display: none; }
+  /* White copy: the testimonial clones the header and shows it below the edge of
+     the white Playground as it slides away, so the menu turns white there. */
+  :global(body) .site-header:global(.site-header--inverse) { color: var(--color-text-inverse); z-index: var(--z-header-ink); visibility: hidden; }
+  :global(.site-header--inverse) a { pointer-events: none; }
+  :global(body.is-on-blue) .site-header { color: var(--color-text-inverse); }
 </style>
