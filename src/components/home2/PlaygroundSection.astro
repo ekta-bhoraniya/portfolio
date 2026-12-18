@@ -1,15 +1,15 @@
 ---
 /*
- * Playground: pins, PLAYGROUND loads in letter by letter, then the designs slide
- * in from the right and out to the left as you scroll (scripts/home2/playground.ts).
+ * Playground: when the section comes into view PLAYGROUND rises in, then 0.15s
+ * later the ticker of designs slides up from the bottom and settles below it,
+ * playing the whole time (scripts/home2/playground.ts).
  *
- * The designs are every image in src/assets/playground, in file-name order, laid
- * out automatically. To add one, drop it in that folder.
+ * The designs are every image in src/assets/playground, in file-name order. To
+ * add one, drop it in that folder.
  */
 import type { ImageMetadata } from 'astro';
 import Reveal from '../ui/Reveal.astro';
-import DesignCard from './DesignCard.astro';
-import { layoutStrip } from '../../lib/playgroundLayout';
+import PlaygroundTicker from './PlaygroundTicker.astro';
 import { playgroundAlt } from '../../data/playground';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/playground/*.{webp,png,jpg,jpeg,avif}', { eager: true });
@@ -17,43 +17,48 @@ const designs = Object.entries(files)
   .map(([path, mod]) => ({ file: path.split('/').pop()!, image: mod.default }))
   .sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }));
 
-// "03-hamely-ai.webp" → "Hamely ai design"
+// "05-taskzen.webp" → "Taskzen design"
 const altFor = (file: string) => {
   if (playgroundAlt[file]) return playgroundAlt[file];
   const words = file.replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').trim();
   return `${words.charAt(0).toUpperCase()}${words.slice(1)} design`;
 };
-const { slots, width } = layoutStrip(designs.map((d) => d.image.height / d.image.width));
 ---
-<div class="playground-track" id="playground-track" style={`--strip:${width}`}>
-  <section class="playground" id="play" aria-label="Playground">
-    <div class="stage">
-      <h2 class="playground__title text-display" aria-label="Playground">
-        <Reveal text="Playground" split="chars" stagger={0.07} />
-      </h2>
-    </div>
-    <div class="playground__strip">
-      {designs.map((d, i) => <DesignCard image={d.image} alt={altFor(d.file)} slot={slots[i]} />)}
-    </div>
-  </section>
-</div>
+<section class="playground" id="play" aria-label="Playground">
+  <h2 class="playground__title text-display">
+    <Reveal text="Playground" />
+  </h2>
+  <div class="playground__ticker">
+    <PlaygroundTicker designs={designs.map((d) => ({ image: d.image, alt: altFor(d.file) }))} heightVh={59} />
+  </div>
+</section>
 
 <script>
   import { createPlayground } from '../../scripts/home2/playground';
-  createPlayground(document.getElementById('playground-track')!);
+  createPlayground(document.getElementById('play')!);
 </script>
 
 <style>
-  /* Scroll length: the pin, a short beat for the letters, then 1 scroll px per
-     screen px of horizontal travel. */
-  .playground-track { position: relative; height: calc(140vh + 100vw + var(--strip) * var(--s)); background: var(--color-bg); }
-  .playground { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--color-bg); color: var(--color-text); }
+  /* One screen: the word near the top, the ticker filling the space below it.
+     Sizes in design px (1440 × 1024 frame). */
+  .playground {
+    position: relative; height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center;
+    gap: calc(56 * var(--s));
+    background: var(--color-bg); color: var(--color-text);
+  }
   .playground__title {
-    position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
     display: flex; justify-content: center;
     --reveal-dur: 0.8s; --reveal-fade: 0.3s;
   }
-  .playground__title :global(.reveal) { padding-bottom: 0.04em; }
-  /* Starts just past the right edge of the screen, level with the design frame. */
-  .playground__strip { position: absolute; left: 100vw; top: calc(50vh - 512 * var(--s)); will-change: transform; z-index: var(--z-raised); }
+
+  /* Full width; cards fill its height. Waits below the screen, then slides up
+     0.15s after the word starts. */
+  .playground__ticker {
+    position: relative; flex: none; height: calc(600 * var(--s));
+    transform: translate3d(0, 100vh, 0);
+    transition: transform 1.4s var(--ease-out-expo);
+  }
+  .playground:global(.is-revealed) .playground__ticker { transform: none; transition-delay: 0.15s; }
+  @media (prefers-reduced-motion: reduce) { .playground__ticker { transition: none; } }
 </style>

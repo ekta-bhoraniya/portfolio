@@ -1,34 +1,18 @@
 /*
- * Playground: once the section is mostly on screen, PLAYGROUND loads in letter by
- * letter. When it pins, a short beat passes, then vertical scroll drives the strip
- * of designs from just off the right edge across to the left, 1 px per scroll px,
- * eased a little so it glides.
+ * Playground: once the section fills most of the screen it gets .is-revealed,
+ * which brings PLAYGROUND in and, 0.15s later, slides the ticker up
+ * (both in CSS). Scroll back up past that point and it resets, so it plays
+ * again next time.
  */
-const LEAD = 0.4; // viewport heights of scroll on the pin before the strip moves
-
-export function createPlayground(track: HTMLElement) {
-  const section = track.querySelector<HTMLElement>('.playground')!;
-  const strip = track.querySelector<HTMLElement>('.playground__strip')!;
-  const stripW = parseFloat(track.style.getPropertyValue('--strip'));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let pos = 0;
-  let loaded = false;
-
-  const tick = () => {
+export function createPlayground(section: HTMLElement) {
+  let shown = false;
+  const check = () => {
+    const top = section.getBoundingClientRect().top;
     const vh = innerHeight;
-    const top = track.getBoundingClientRect().top;
-    // Letters: in once the section fills most of the screen, out again if you
-    // scroll back up past that point.
-    if (!loaded && top < vh * 0.35) { loaded = true; section.classList.add('is-revealed'); }
-    else if (loaded && top > vh * 0.6) { loaded = false; section.classList.remove('is-revealed'); }
-
-    const s = Math.min(innerWidth / 1440, vh / 1024);
-    const travel = innerWidth + stripW * s;
-    const target = Math.min(travel, Math.max(0, -top - LEAD * vh));
-    const d = target - pos;
-    pos = Math.abs(d) < 0.3 || reduced ? target : pos + d * 0.14;
-    strip.style.transform = `translate3d(${(-pos).toFixed(1)}px, 0, 0)`;
-    requestAnimationFrame(tick);
+    if (!shown && top < vh * 0.35) { shown = true; section.classList.add('is-revealed'); }
+    else if (shown && top > vh * 0.6) { shown = false; section.classList.remove('is-revealed'); }
   };
-  requestAnimationFrame(tick);
+  addEventListener('scroll', check, { passive: true });
+  addEventListener('resize', check);
+  check();
 }

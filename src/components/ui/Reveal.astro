@@ -2,33 +2,14 @@
 /*
  * Text that rises out of a mask when an ancestor gets .is-revealed (see motion.css).
  *   <Reveal text="About me" />
- *   <Reveal text="Playground" split="chars" stagger={0.07} />
- * delay:   seconds before it starts
- * split:   "none" (one mask) or "chars" (a mask per letter, staggered)
- * stagger: seconds between letters
- * Split letters keep the font's kerning (scripts/kernChars.ts).
+ *   <Reveal text="Playground" delay={0.2} />
+ * delay: seconds before it starts
  */
 interface Props {
   text: string;
   delay?: number;
-  split?: 'none' | 'chars';
-  stagger?: number;
   class?: string;
 }
-const { text, delay = 0, split = 'none', stagger = 0.05, class: extra } = Astro.props;
-const chars = [...text];
+const { text, delay = 0, class: extra } = Astro.props;
 ---
-{split === 'chars' ? (
-  <span class:list={['reveal-chars', extra]} data-kern aria-hidden="true">
-    {chars.map((ch, i) => (
-      <span class="reveal"><span class="reveal__inner" style={`--delay:${(delay + i * stagger).toFixed(2)}s`}>{ch}</span></span>
-    ))}
-  </span>
-) : (
-  <span class:list={['reveal', extra]}><span class="reveal__inner" style={`--delay:${delay}s`}>{text}</span></span>
-)}
-
-<script>
-  import { kernChars } from '../../scripts/kernChars';
-  document.querySelectorAll<HTMLElement>('[data-kern]').forEach(kernChars);
-</script>
+<span class:list={['reveal', extra]}><span class="reveal__inner" style={`--delay:${delay}s`}>{text}</span></span>

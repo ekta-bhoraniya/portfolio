@@ -30,9 +30,8 @@ src/
     ui/                   Reusable pieces: Button, Reveal, MathSign, SocialLinks
     site/                 Site chrome: SiteHeader
     home2/                Home 2 sections: IntroHero, AboutSection, CompanyBubble,
-                          PlaygroundSection, DesignCard
+                          PlaygroundSection, PlaygroundTicker
   layouts/BaseLayout.astro  Page shell: head, styles, header
-  lib/playgroundLayout.ts   Places Playground designs automatically
   scripts/                Scroll and hover motion (scripts/home2 for Home 2)
   pages/                  One file per page
 ```
@@ -55,4 +54,4 @@ name, add a line to `src/data/playground.ts`.
   `<Button variant="primary | secondary | outline | link" size="sm | md | lg">`.
 - Sizes are design px from the 1440 × 1024 Figma frame: `calc(N * var(--s))`.
 - The only `style=""` attributes are per-item numbers (a bubble's position, a
-  letter's delay), passed as CSS variables; the rules that use them live in CSS.
+  card's shape, a reveal's delay), passed as CSS variables; the rules that use them live in CSS.

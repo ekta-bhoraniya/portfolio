@@ -19,8 +19,6 @@
     transform var(--reveal-dur, 0.9s) var(--ease-out-expo) var(--delay, 0s),
     opacity var(--reveal-fade, 0.5s) ease var(--delay, 0s);
 }
-/* A word split into letters, each with its own mask. */
-.reveal-chars { display: flex; }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal__inner { transition: none !important; }
