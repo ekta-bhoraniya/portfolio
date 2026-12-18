@@ -21,6 +21,18 @@ const companies = [
 // Size a bubble grows to on hover (design px): big enough to read, never huge.
 const grown = (d: number) => Math.round(Math.max(250, Math.min(d * 1.18, d + 90)));
 
+// Playground strip (design px). x is from the strip's start, which begins just off
+// the right edge; the designs alternate high and low as they slide left.
+const designs = [
+  { src: 'wellmetric', alt: 'Wellmetric healthcare analytics landing page', x: 0, y: 130, w: 660, r: 0.8 },
+  { src: 'luxora', alt: 'Luxora furniture store login screen', x: 600, y: 690, w: 400, r: 0.75 },
+  { src: 'hamely', alt: 'Hamely.ai onboarding cards, on a blurred photo and on white', x: 1080, y: 170, w: 640, r: 0.571 },
+  { src: 'ai-workspace', alt: 'AI workspace welcome dialog with a dreamy photo', x: 1520, y: 650, w: 420, r: 0.75 },
+  { src: 'kernwerk', alt: 'Kernwerk AI platform landing page', x: 2010, y: 240, w: 420, r: 1.039 },
+];
+const stripW = Math.max(...designs.map((d) => d.x + d.w));
+const playWord = 'Playground';
+
 const socials = [
   { name: 'LinkedIn', href: '#', icon: linkedin },
   { name: 'X', href: '#', icon: x },
@@ -119,11 +131,33 @@ const socials = [
         </div>
       </section>
       </div>
+
+      <!-- Playground: pins, PLAYGROUND loads in letter by letter, then the designs
+           slide in from the right and out to the left as you keep scrolling. -->
+      <div class="h2-play-track" id="h2-play-track" style={`--strip:${stripW}`}>
+        <section class="h2-play" id="h2-play" aria-label="Playground">
+          <div class="h2-stage">
+            <h2 class="h2-play-title" aria-label={playWord}>
+              {[...playWord].map((ch, i) => (
+                <span class="h2-play-ch" style={`--i:${i}`} aria-hidden="true"><span>{ch}</span></span>
+              ))}
+            </h2>
+          </div>
+          <div class="h2-strip" id="h2-strip">
+              {designs.map((d) => (
+                <figure class="h2-design" style={`--x:${d.x};--y:${d.y};--w:${d.w};--r:${d.r}`}>
+                  <img src={`/home2/play/${d.src}.webp`} alt={d.alt} loading="lazy" decoding="async" draggable="false" />
+                </figure>
+            ))}
+          </div>
+        </section>
+      </div>
     </main>
 
     <script>
       import { createLineReveal } from '../scripts/lineReveal';
       import { createCompanyBubbles } from '../scripts/companyBubbles';
+      import { createPlayground } from '../scripts/playground';
       /*
        * Pinned intro: as you scroll, the framed portrait scrolls up and out while
        * PRODUCT and BUILDER glide together into one centred line. Font size never
@@ -250,6 +284,7 @@ const socials = [
       let rt = 0;
       addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => { measure(); measureBubble(); render(); }, 100); });
       (document.fonts?.ready ?? Promise.resolve()).then(start);
+      createPlayground(document.getElementById('h2-play-track')!);
     </script>
   </body>
 </html>
@@ -453,6 +488,41 @@ const socials = [
   .h2-co-tag i { width: calc(4 * var(--u)); height: calc(4 * var(--u)); border-radius: 50%; background: currentColor; }
   @media (prefers-reduced-motion: reduce) {
     .h2-mask > span, .h2-about-text :global(.line-inner), .h2-dot { transition: none !important; }
+  }
+
+
+  /* ---- Playground ---- */
+  /* Scroll length: the pin, a short beat for the letters, then 1 scroll px per
+     design px of horizontal travel. */
+  .h2-play-track { position: relative; height: calc(140vh + 100vw + var(--strip) * var(--s)); background: #fff; }
+  .h2-play { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #fff; color: #000; }
+  .h2-play-title {
+    position: absolute; left: 0; right: 0; top: 50%; margin: 0; transform: translateY(-50%);
+    display: flex; justify-content: center;
+    font-family: 'Mona Sans Variable', system-ui, sans-serif;
+    font-weight: 900; font-stretch: 75%; font-size: calc(130 * var(--s)); line-height: 0.9; letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+  /* Letters load in one at a time: each rises out of its own mask. */
+  .h2-play-ch { display: block; overflow: hidden; padding-bottom: 0.04em; }
+  .h2-play-ch > span {
+    display: block; transform: translate3d(0, 105%, 0); opacity: 0;
+    transition: transform 0.3s ease-in, opacity 0.2s linear;
+  }
+  .is-loaded .h2-play-ch > span {
+    transform: none; opacity: 1;
+    transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1) calc(var(--i) * 0.07s), opacity 0.3s ease calc(var(--i) * 0.07s);
+  }
+  /* The strip starts just past the right edge of the screen, level with the design frame. */
+  .h2-strip { position: absolute; left: 100vw; top: calc(50vh - 512 * var(--s)); will-change: transform; z-index: 1; }
+  .h2-design {
+    position: absolute; margin: 0;
+    left: calc(var(--x) * var(--s)); top: calc(var(--y) * var(--s));
+    width: calc(var(--w) * var(--s)); height: calc(var(--w) * var(--r) * var(--s));
+  }
+  .h2-design img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @media (prefers-reduced-motion: reduce) {
+    .h2-play-ch > span { transition: none !important; }
   }
 
   .h2-socials {
