@@ -6,7 +6,9 @@
  * Per element:  --delay (when it starts)
  * Per group:    --reveal-dur (rise time), --reveal-fade (fade time)
  */
-.reveal { display: block; overflow: hidden; }
+/* The mask clips only top and bottom (that is what hides the rise); letters
+   that reach past their box sideways (Y, D …) still show in full. */
+.reveal { display: block; clip-path: inset(0 -0.5em); }
 .reveal__inner {
   display: block; transform: translate3d(0, 105%, 0); opacity: 0;
   transition: transform 0.3s ease-in, opacity 0.2s linear;

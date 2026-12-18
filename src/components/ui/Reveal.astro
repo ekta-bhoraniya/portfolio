@@ -6,6 +6,7 @@
  * delay:   seconds before it starts
  * split:   "none" (one mask) or "chars" (a mask per letter, staggered)
  * stagger: seconds between letters
+ * Split letters keep the font's kerning (scripts/kernChars.ts).
  */
 interface Props {
   text: string;
@@ -18,7 +19,7 @@ const { text, delay = 0, split = 'none', stagger = 0.05, class: extra } = Astro.
 const chars = [...text];
 ---
 {split === 'chars' ? (
-  <span class:list={['reveal-chars', extra]} aria-hidden="true">
+  <span class:list={['reveal-chars', extra]} data-kern aria-hidden="true">
     {chars.map((ch, i) => (
       <span class="reveal"><span class="reveal__inner" style={`--delay:${(delay + i * stagger).toFixed(2)}s`}>{ch}</span></span>
     ))}
@@ -26,3 +27,8 @@ const chars = [...text];
 ) : (
   <span class:list={['reveal', extra]}><span class="reveal__inner" style={`--delay:${delay}s`}>{text}</span></span>
 )}
+
+<script>
+  import { kernChars } from '../../scripts/kernChars';
+  document.querySelectorAll<HTMLElement>('[data-kern]').forEach(kernChars);
+</script>
