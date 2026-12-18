@@ -19,8 +19,8 @@ const words = `\u201C${t.quote}\u201D`.split(/\s+/);
         {words.map((w, i) => <>{i > 0 && ' '}<span class="testimonial__word" aria-hidden="true">{w}</span></>)}
       </blockquote>
       <figcaption class="testimonial__by">
-        <span class="text-h5">{t.name}</span>
-        <span class="text-h5 text-inverse-muted">{t.role}</span>
+        <span class="text-byline">{t.name}</span>
+        <span class="text-byline text-inverse-muted">{t.role}</span>
       </figcaption>
     </figure>
   </div>
@@ -53,6 +53,6 @@ const words = `\u201C${t.quote}\u201D`.split(/\s+/);
   }
   .testimonial__word { color: var(--color-text-inverse-dim); transition: color 0.2s ease-out; }
   .testimonial__word:global(.is-lit) { color: var(--color-text-inverse); }
-  .testimonial__by { display: flex; flex-direction: column; align-items: center; gap: calc(12 * var(--s)); }
+  .testimonial__by { display: flex; flex-direction: column; align-items: center; gap: calc(8 * var(--s)); }
   @media (prefers-reduced-motion: reduce) { .testimonial__word { transition: none; } }
 </style>
