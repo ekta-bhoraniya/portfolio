@@ -2,6 +2,7 @@
 
 Ekta's portfolio — Astro + Three.js, deployed on Vercel. `npm install`, then `npm run dev` to work on it, `npm run build` to build.
 
+- `/` — Home 1
 - `/home-2` — Home 2
 - `/styleguide` — every colour, type style and component, to review in one place
 
