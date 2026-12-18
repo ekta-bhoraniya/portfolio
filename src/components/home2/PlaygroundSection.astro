@@ -29,7 +29,7 @@ const altFor = (file: string) => {
     <Reveal text="Playground" />
   </h2>
   <div class="playground__ticker">
-    <PlaygroundTicker designs={designs.map((d) => ({ image: d.image, alt: altFor(d.file) }))} heightVh={59} />
+    <PlaygroundTicker designs={designs.map((d) => ({ image: d.image, alt: altFor(d.file) }))} heightVh={69} />
   </div>
 </section>
 
@@ -55,7 +55,7 @@ const altFor = (file: string) => {
   /* Full width; cards fill its height. Waits below the screen, then slides up
      0.15s after the word starts. */
   .playground__ticker {
-    position: relative; flex: none; height: calc(600 * var(--s));
+    position: relative; flex: none; height: calc(700 * var(--s));
     transform: translate3d(0, 100vh, 0);
     transition: transform 1.4s var(--ease-out-expo);
   }
