@@ -1,0 +1,14 @@
+/* Reset and page defaults. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: var(--font-sans); background: var(--color-bg); color: var(--color-text); }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+
+/* The design frame (1440 × 1024), centred in its parent and scaled with --s.
+   Position things inside it in design px: calc(N * var(--s)). */
+.stage {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(1440 * var(--s)); height: calc(1024 * var(--s));
+  transform: translate(-50%, -50%);
+}

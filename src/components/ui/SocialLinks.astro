@@ -1,0 +1,18 @@
+---
+/* Row of social icons. Links come from src/data/site.ts. */
+import { socials } from '../../data/site';
+interface Props { class?: string }
+const { class: extra } = Astro.props;
+---
+<ul class:list={['socials', extra]}>
+  {socials.map((s) => (
+    <li><a href={s.href} aria-label={s.name} set:html={s.icon} /></li>
+  ))}
+</ul>
+
+<style>
+  .socials { display: flex; gap: calc(24 * var(--s)); margin: 0; padding: 0; list-style: none; }
+  .socials a { display: block; color: currentColor; }
+  .socials a:hover { opacity: 0.6; }
+  .socials :global(svg) { display: block; width: calc(24 * var(--s)); height: calc(24 * var(--s)); }
+</style>

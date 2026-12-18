@@ -1,0 +1,73 @@
+---
+/*
+ * Style guide: every token, type style and component in one place, to review
+ * and tweak. Visit /styleguide. Change things in src/styles and src/components;
+ * this page only shows them.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import SocialLinks from '../components/ui/SocialLinks.astro';
+
+const colors = [
+  ['--color-white', 'White'], ['--color-black', 'Black'], ['--color-blue', 'Blue (intro)'],
+  ['--color-mat', 'Mat'], ['--color-sun', 'Sun'], ['--color-grey-200', 'Grey 200'], ['--color-grey-600', 'Grey 600 (muted text)'],
+];
+const type = [
+  ['text-display', 'Display', 'Product builder'], ['text-h1', 'H1', 'Frontend engineer'], ['text-h2', 'H2', 'About me'],
+  ['text-h3', 'H3', 'Heading three'], ['text-h4', 'H4', 'meinGPT'], ['text-h5', 'H5', 'Heading five'], ['text-h6', 'H6', 'Heading six'],
+  ['text-body-lg', 'Body large', '7+ years of designing delightful experiences that achieve business outcomes.'],
+  ['text-body', 'Body', 'Built B2B and B2C products in Web3, AI, hiring, fintech, health tech and retail.'],
+  ['text-caption', 'Caption', 'B2B • AI'], ['text-nav', 'Nav', 'Work  Play  About  Contact'], ['text-button', 'Button', 'Get in touch'],
+];
+const variants = ['primary', 'secondary', 'outline', 'link'] as const;
+const sizes = ['sm', 'md', 'lg'] as const;
+---
+<BaseLayout title="Ekta — Style guide">
+  <div class="sg">
+    <h1 class="text-h2">Style guide</h1>
+    <p class="text-body text-muted">Tokens: src/styles/tokens.css · Type: src/styles/typography.css · Motion: src/styles/motion.css · Components: src/components</p>
+
+    <section>
+      <h2 class="sg__label text-h6">Colours</h2>
+      <div class="sg__swatches">
+        {colors.map(([v, name]) => (
+          <div class="sg__swatch"><span style={`background:var(${v})`}></span><b class="text-caption">{name}</b><code>{v}</code></div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2 class="sg__label text-h6">Type</h2>
+      {type.map(([cls, name, sample]) => (
+        <div class="sg__type"><code>.{cls}</code><span class="text-caption text-muted">{name}</span><p class={cls}>{sample}</p></div>
+      ))}
+    </section>
+
+    <section>
+      <h2 class="sg__label text-h6">Button</h2>
+      <code>&lt;Button variant="…" size="…"&gt;</code>
+      {sizes.map((size) => (
+        <div class="sg__row">
+          {variants.map((variant) => <Button variant={variant} size={size}>{`${variant} · ${size}`}</Button>)}
+        </div>
+      ))}
+    </section>
+
+    <section>
+      <h2 class="sg__label text-h6">Social links</h2>
+      <SocialLinks />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .sg { --s: 1px; --type-scale: 1px; padding: 160px 48px 120px; max-width: 1200px; display: grid; gap: 56px; }
+  .sg section { display: grid; gap: 20px; }
+  .sg__label { color: var(--color-text-muted); text-transform: uppercase; border-bottom: 1px solid var(--color-surface-muted); padding-bottom: 8px; }
+  .sg code { font-size: 13px; color: var(--color-text-muted); }
+  .sg__swatches { display: flex; flex-wrap: wrap; gap: 20px; }
+  .sg__swatch { display: grid; gap: 4px; width: 150px; }
+  .sg__swatch span { height: 80px; border-radius: 12px; border: 1px solid var(--color-surface-muted); }
+  .sg__type { display: grid; grid-template-columns: 140px 100px 1fr; align-items: baseline; gap: 16px; }
+  .sg__row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+</style>

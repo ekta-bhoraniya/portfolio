@@ -1,0 +1,60 @@
+/*
+ * Design tokens: the one place for colours, fonts, type sizes, motion and layers.
+ * Components and type classes read these; nothing else should hard-code them.
+ *
+ * Sizes are in design px (the 1440 × 1024 Figma frame). --s turns 1 design px
+ * into screen px so the whole layout scales with the viewport.
+ */
+:root {
+  /* ---- Scale ---- */
+  --s: min(100vw / 1440, 100vh / 1024);
+  /* What type sizes multiply by. Defaults to --s; a component can set its own
+     (the company bubbles scale type with the bubble). */
+  --type-scale: var(--s);
+
+  /* ---- Colours ---- */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-blue: #1e00ff;        /* intro background */
+  --color-mat: #e4cbb8;         /* portrait mat */
+  --color-sun: #fda91b;         /* portrait frame */
+  --color-grey-200: #e5e5e5;    /* resting bubbles */
+  --color-grey-600: rgba(0, 0, 0, 0.6);
+
+  /* Roles: use these in components, not the raw colours above. */
+  --color-bg: var(--color-white);
+  --color-text: var(--color-black);
+  --color-text-muted: var(--color-grey-600);
+  --color-text-inverse: var(--color-white);
+  --color-surface-muted: var(--color-grey-200);
+
+  /* ---- Fonts ---- */
+  --font-sans: 'Mona Sans Variable', system-ui, sans-serif;
+  --font-nav: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+
+  /* ---- Type scale (design px) ---- */
+  --fs-display: 130;
+  --fs-h1: 75;
+  --fs-h2: 48;
+  --fs-h3: 32;
+  --fs-h4: 26;
+  --fs-h5: 20;
+  --fs-h6: 16;
+  --fs-body-lg: 22;
+  --fs-body: 18;
+  --fs-caption: 15;
+  --fs-nav: 24;
+  --fs-button: 16;
+
+  /* ---- Motion ---- */
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* ---- Layers ---- */
+  --z-raised: 1;
+  --z-overlay: 5;
+  --z-header: 10;
+  --z-header-ink: 11;
+  --z-cover: 20;
+}

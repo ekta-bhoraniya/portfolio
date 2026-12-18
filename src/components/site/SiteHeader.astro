@@ -1,0 +1,31 @@
+---
+/*
+ * Logo and menu, fixed at the top. Black on light pages; white on the blue theme
+ * until the page turns light (body.is-light).
+ */
+import { nav } from '../../data/site';
+---
+<header class="site-header text-nav">
+  <a class="site-header__logo" href="/">ekta</a>
+  <nav class="site-header__nav">
+    {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+  </nav>
+</header>
+
+<style>
+  .site-header { position: fixed; inset: 0 0 auto 0; z-index: var(--z-header); pointer-events: none; color: var(--color-text); }
+  :global(body.theme-blue) .site-header { color: var(--color-text-inverse); }
+  .site-header a { pointer-events: auto; }
+  .site-header a:hover { opacity: 0.6; }
+  .site-header__logo { position: absolute; left: calc(28.2 * var(--s)); top: calc(18.6 * var(--s)); }
+  .site-header__nav {
+    position: absolute; right: calc(15 * var(--s)); top: calc(10 * var(--s));
+    display: flex; flex-direction: column; align-items: flex-end; text-align: right;
+  }
+  /* Ink copy: the intro clones the header and reveals it where the white cover
+     passes, so the menu turns black exactly under the cover's edge. */
+  :global(body) .site-header:global(.site-header--ink), :global(body.is-light) .site-header { color: var(--color-text); }
+  :global(.site-header--ink) { z-index: var(--z-header-ink); visibility: hidden; }
+  :global(.site-header--ink) a { pointer-events: none; }
+  :global(body.is-light .site-header--ink) { display: none; }
+</style>

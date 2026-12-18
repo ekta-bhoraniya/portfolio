@@ -1,0 +1,34 @@
+---
+/*
+ * About me: title, paragraph and the company bubbles. It plays in when the intro
+ * adds .is-revealed (title first, paragraph lines 0.2s later, then the bubbles).
+ */
+import Reveal from '../ui/Reveal.astro';
+import CompanyBubble from './CompanyBubble.astro';
+import { companies } from '../../data/companies';
+---
+<div class="stage about" data-about aria-label="About me">
+  <h2 class="about__title text-h2"><Reveal text="About me" /></h2>
+  <p class="about__text text-body-lg text-muted" id="about-text">
+    7+ years of designing delightful experiences that achieve business outcomes. Built B2B and B2C products
+    in Web3, AI, hiring, fintech, health tech, retail, etc. I excel at bridging the gap between design,
+    technology and business needs.
+  </p>
+  <ul class="about__bubbles" id="about-bubbles" aria-label="Companies I've worked with">
+    {companies.map((c, i) => <CompanyBubble company={c} index={i} />)}
+  </ul>
+</div>
+
+<script>
+  import { createLineReveal } from '../../scripts/lineReveal';
+  import { createCompanyBubbles } from '../../scripts/home2/companyBubbles';
+  createLineReveal(document.getElementById('about-text')!, { reveal: { delay: 0.2, stagger: 0.08 } });
+  const bubbles = createCompanyBubbles(document.getElementById('about-bubbles')!);
+  document.addEventListener('about:toggle', (e) => bubbles.enable((e as CustomEvent<boolean>).detail));
+</script>
+
+<style>
+  .about__title { position: absolute; left: calc(43 * var(--s)); top: calc(214 * var(--s)); }
+  .about__text { position: absolute; left: calc(43 * var(--s)); top: calc(294 * var(--s)); width: calc(626 * var(--s)); }
+  .about__bubbles { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+</style>

@@ -1,0 +1,44 @@
+/*
+ * Type styles. Every piece of text uses one of these classes; change a style here
+ * and it changes everywhere. Sizes come from tokens.css and scale with the page.
+ *
+ *   .text-display  PRODUCT BUILDER, PLAYGROUND
+ *   .text-h1       Equation roles (FRONTEND ENGINEER …)
+ *   .text-h2       Section titles (ABOUT ME)
+ *   .text-h3 … h6  Sub-headings (h4: company names)
+ *   .text-body-lg  Intro paragraphs
+ *   .text-body     Running text
+ *   .text-caption  Small labels (B2B • AI)
+ *   .text-nav      Logo and menu
+ *   .text-button   Button labels
+ */
+.text-display,
+.text-h1,
+.text-h2 {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  margin: 0;
+}
+.text-display { font-size: calc(var(--fs-display) * var(--type-scale)); line-height: 0.9; letter-spacing: -0.03em; }
+.text-h1      { font-size: calc(var(--fs-h1) * var(--type-scale)); line-height: 0.9; letter-spacing: -0.02em; }
+.text-h2      { font-size: calc(var(--fs-h2) * var(--type-scale)); line-height: 1.4; letter-spacing: -0.01em; }
+
+.text-h3, .text-h4, .text-h5, .text-h6 { font-family: var(--font-sans); margin: 0; }
+.text-h3 { font-size: calc(var(--fs-h3) * var(--type-scale)); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+.text-h4 { font-size: calc(var(--fs-h4) * var(--type-scale)); font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; }
+.text-h5 { font-size: calc(var(--fs-h5) * var(--type-scale)); font-weight: 500; line-height: 1.2; letter-spacing: 0; }
+.text-h6 { font-size: calc(var(--fs-h6) * var(--type-scale)); font-weight: 600; line-height: 1.25; letter-spacing: 0.01em; }
+
+.text-body-lg, .text-body, .text-caption { font-family: var(--font-sans); margin: 0; }
+.text-body-lg { font-size: calc(var(--fs-body-lg) * var(--type-scale)); font-weight: 500; line-height: 1.41; letter-spacing: -0.02em; }
+.text-body    { font-size: calc(var(--fs-body) * var(--type-scale)); font-weight: 400; line-height: 1.5; letter-spacing: -0.01em; }
+.text-caption { font-size: calc(var(--fs-caption) * var(--type-scale)); font-weight: 500; line-height: 1.4; letter-spacing: 0; }
+
+.text-nav    { font-family: var(--font-nav); font-size: calc(var(--fs-nav) * var(--type-scale)); font-weight: 500; line-height: 1.22; letter-spacing: 0; }
+.text-button { font-family: var(--font-sans); font-size: calc(var(--fs-button) * var(--type-scale)); font-weight: 600; line-height: 1; letter-spacing: -0.01em; }
+
+/* Colour helpers for text. */
+.text-muted { color: var(--color-text-muted); }
+.text-inverse { color: var(--color-text-inverse); }

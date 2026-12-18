@@ -1,0 +1,24 @@
+---
+/* Page shell: <head>, the design system styles, the header and the page. */
+import '../styles/index.css';
+import SiteHeader from '../components/site/SiteHeader.astro';
+interface Props { title: string; theme?: 'blue' | 'light' }
+const { title, theme = 'light' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body class={`theme-${theme}`}>
+    <SiteHeader />
+    <main><slot /></main>
+  </body>
+</html>
+
+<style is:global>
+  /* The page colour behind every section. */
+  body.theme-blue { background: var(--color-blue); color: var(--color-text-inverse); }
+</style>

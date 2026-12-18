@@ -1,0 +1,25 @@
+/*
+ * Shared animations.
+ *
+ * Reveal: text that rises out of a mask. Markup comes from <Reveal> (or
+ * lineReveal for paragraphs). It shows once any ancestor has .is-revealed.
+ * Per element:  --delay (when it starts)
+ * Per group:    --reveal-dur (rise time), --reveal-fade (fade time)
+ */
+.reveal { display: block; overflow: hidden; }
+.reveal__inner {
+  display: block; transform: translate3d(0, 105%, 0); opacity: 0;
+  transition: transform 0.3s ease-in, opacity 0.2s linear;
+}
+.is-revealed .reveal__inner {
+  transform: none; opacity: 1;
+  transition:
+    transform var(--reveal-dur, 0.9s) var(--ease-out-expo) var(--delay, 0s),
+    opacity var(--reveal-fade, 0.5s) ease var(--delay, 0s);
+}
+/* A word split into letters, each with its own mask. */
+.reveal-chars { display: flex; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal__inner { transition: none !important; }
+}

@@ -1,0 +1,107 @@
+---
+/*
+ * Home 2 intro: pinned while you scroll. Portrait out, PRODUCT BUILDER together,
+ * the equation, then a white cover that fills the screen. Whatever you put in the
+ * slot (About me) sits on the cover. Motion lives in scripts/home2/intro.ts.
+ */
+import { Image } from 'astro:assets';
+import Reveal from '../ui/Reveal.astro';
+import MathSign from '../ui/MathSign.astro';
+import SocialLinks from '../ui/SocialLinks.astro';
+import portrait from '../../assets/home/portrait.webp';
+
+// Each role: its two lines and when each line starts (s).
+const roles = [
+  { key: 'fe', lines: [['Frontend', 0.25], ['Engineer', 0.35]] },
+  { key: 'pm', lines: [['Product', 0.55], ['Manager', 0.65]] },
+  { key: 'pd', lines: [['Product', 0.85], ['Designer', 0.95]] },
+] as const;
+---
+<!-- Scroll length: 1 viewport + 1.6 intro + 0.1 pause + 1.2 cover + 0.3 hold. -->
+<div class="intro-track" id="intro-track">
+  <section class="intro" id="intro" aria-label="Intro">
+    <div class="stage intro__stage">
+      <div class="intro__mat">
+        <div class="intro__frame">
+          <Image class="intro__portrait" src={portrait} width={900} alt="Painted portrait of Ekta smiling, with daisies and a purple flower earring" />
+        </div>
+      </div>
+      <h1 class="intro__title text-display">
+        <span class="intro__left">Product</span>
+        <span class="intro__right">Builder</span>
+      </h1>
+
+      <!-- PRODUCT BUILDER = FRONTEND ENGINEER + PRODUCT MANAGER + PRODUCT DESIGNER -->
+      <div class="intro__eq" role="img" aria-label="Product builder equals frontend engineer plus product manager plus product designer">
+        <MathSign sign="equals" class="intro__equals" />
+        {roles.map((r) => (
+          <span class={`intro__role intro__role--${r.key} text-h1`} aria-hidden="true">
+            {r.lines.map(([text, delay]) => <Reveal text={text} delay={delay} class="intro__line" />)}
+          </span>
+        ))}
+        <MathSign sign="plus" delay={0.55} class="intro__plus intro__plus--l" />
+        <MathSign sign="plus" delay={0.85} class="intro__plus intro__plus--r" />
+      </div>
+    </div>
+
+    <SocialLinks class="intro__socials" />
+
+    <div class="intro__cover">
+      <slot />
+    </div>
+  </section>
+</div>
+
+<script>
+  import { createIntro } from '../../scripts/home2/intro';
+  createIntro();
+</script>
+
+<style>
+  .intro-track { position: relative; height: 420vh; }
+  .intro { position: sticky; top: 0; height: 100vh; overflow: hidden; color: var(--color-text-inverse); }
+  .intro__mat, .intro__left, .intro__right { will-change: transform; }
+
+  /* Mat: 72 left/right, 120 top/bottom around the 450 × 600 frame. */
+  .intro__mat {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    padding: calc(120 * var(--s)) calc(72 * var(--s)); background: var(--color-mat);
+  }
+  .intro__frame { position: relative; width: calc(450 * var(--s)); height: calc(600 * var(--s)); background: var(--color-sun); }
+  .intro__portrait {
+    position: absolute; left: 0; top: calc(75 * var(--s));
+    width: calc(450 * var(--s)); height: calc(450 * var(--s));
+  }
+
+  .intro__left, .intro__right { position: absolute; white-space: nowrap; }
+  /* PRODUCT ends on the frame's left edge, BUILDER starts on its right edge. */
+  .intro__left { right: calc(947.2 * var(--s)); top: calc(368 * var(--s)); text-align: right; }
+  .intro__right { left: calc(941.4 * var(--s)); top: calc(574.5 * var(--s)); text-align: left; }
+
+  /* Equation */
+  .intro__eq { position: absolute; inset: 0; pointer-events: none; }
+  .intro__role {
+    position: absolute; top: calc(602.6 * var(--s)); transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; text-align: center; white-space: nowrap;
+  }
+  .intro__role--fe { left: calc(249.5 * var(--s)); }
+  .intro__role--pm { left: calc(720.4 * var(--s)); }
+  .intro__role--pd { left: calc(1191.2 * var(--s)); }
+  .intro__eq :global(.intro__line) { padding: 0 0.06em; }
+  .intro__eq :global(.intro__equals) { left: calc(702.7 * var(--s)); top: calc(481.7 * var(--s)); width: calc(34.6 * var(--s)); height: calc(29.5 * var(--s)); }
+  .intro__eq :global(.intro__plus) { top: calc(654.5 * var(--s)); width: calc(33 * var(--s)); height: calc(32.4 * var(--s)); }
+  .intro__eq :global(.intro__plus--l) { left: calc(468 * var(--s)); }
+  .intro__eq :global(.intro__plus--r) { left: calc(938.9 * var(--s)); }
+
+  :global(.intro__socials) {
+    position: absolute; right: calc(33 * var(--s)); bottom: calc(27 * var(--s)); z-index: var(--z-overlay);
+    transition: opacity 0.15s linear;
+  }
+
+  /* White cover: grows from the bottom right (clip-path set by the script). */
+  .intro__cover {
+    position: absolute; inset: 0; z-index: var(--z-cover); background: var(--color-bg); color: var(--color-text);
+    pointer-events: none; visibility: hidden; clip-path: circle(0 at 100% 100%);
+    will-change: clip-path;
+  }
+</style>

@@ -21,7 +21,7 @@ const DAMP = 23; // a touch under critical: a soft settle, no wobble
 
 export function createCompanyBubbles(list: HTMLElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const bubbles: Bubble[] = [...list.querySelectorAll<HTMLElement>('.h2-dot')].map((el) => {
+  const bubbles: Bubble[] = [...list.querySelectorAll<HTMLElement>('.bubble')].map((el) => {
     const n = (k: string) => parseFloat(el.dataset[k]!);
     const [bx, by, d, h] = [n('x'), n('y'), n('d'), n('h')];
     return { el, bx, by, d, h, x: bx, y: by, k: d, vx: 0, vy: 0, vk: 0, tx: bx, ty: by, tk: d };
@@ -121,7 +121,7 @@ export function createCompanyBubbles(list: HTMLElement) {
   }
   // Tapping anywhere else closes the open bubble.
   document.addEventListener('pointerdown', (e) => {
-    if (active >= 0 && !(e.target as Element).closest?.('.h2-co')) open(-1);
+    if (active >= 0 && !(e.target as Element).closest?.('.bubble__circle')) open(-1);
   });
   addEventListener('resize', paint);
   for (const b of bubbles) (b.el.firstElementChild as HTMLElement).tabIndex = -1;

@@ -1,0 +1,7 @@
+/* Everything a page needs, in order. Import this once, from the layout. */
+@import '@fontsource-variable/mona-sans/standard.css';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import './tokens.css';
+@import './base.css';
+@import './typography.css';
+@import './motion.css';

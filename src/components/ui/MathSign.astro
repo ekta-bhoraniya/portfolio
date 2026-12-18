@@ -1,0 +1,37 @@
+---
+/*
+ * A bold = or + drawn from bars, so it matches the condensed headings. It animates
+ * in when an ancestor gets .is-revealed; it takes its colour from the text.
+ * Size and position come from the parent through the class.
+ */
+interface Props { sign: 'equals' | 'plus'; delay?: number; class?: string }
+const { sign, delay = 0, class: extra } = Astro.props;
+---
+<span class:list={['sign', `sign--${sign}`, extra]} style={`--delay:${delay}s`} aria-hidden="true"></span>
+
+<style>
+  .sign { position: absolute; }
+  .sign::before, .sign::after { content: ''; position: absolute; background: currentColor; }
+
+  /* = : two bars that draw from the left. */
+  .sign--equals::before, .sign--equals::after {
+    left: 0; right: 0; height: 35.6%;
+    transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.25s ease-in;
+  }
+  .sign--equals::before { top: 0; }
+  .sign--equals::after { bottom: 0; }
+  :global(.is-revealed) .sign--equals::before { transform: none; transition: transform 0.7s var(--ease-out-expo) var(--delay); }
+  :global(.is-revealed) .sign--equals::after { transform: none; transition: transform 0.7s var(--ease-out-expo) calc(var(--delay) + 0.08s); }
+
+  /* + : spins and pops in. */
+  .sign--plus { transform: scale(0.3) rotate(-90deg); opacity: 0; transition: transform 0.25s ease-in, opacity 0.2s linear; }
+  .sign--plus::before { left: 0; right: 0; top: 50%; height: 31.2%; transform: translateY(-50%); }
+  .sign--plus::after { top: 0; bottom: 0; left: 50%; width: 30.6%; transform: translateX(-50%); }
+  :global(.is-revealed) .sign--plus {
+    transform: none; opacity: 1;
+    transition: transform 0.8s var(--ease-pop) var(--delay), opacity 0.3s ease var(--delay);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sign, .sign::before, .sign::after { transition: none !important; }
+  }
+</style>
