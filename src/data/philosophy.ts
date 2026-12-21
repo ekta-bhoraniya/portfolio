@@ -4,8 +4,8 @@
  */
 export const philosophy = [
   'Make it work.',
-  'Make it beautiful.',
   'Make it matter.',
+  'Make it beautiful.',
   'Anything less is',
   'unfinished.',
 ];
