@@ -44,8 +44,8 @@ const linkProps = link ? { href: link, target: '_blank', rel: 'noopener noreferr
     display: flex; flex-direction: column; gap: calc(8 * var(--s));
     margin-top: calc(40 * var(--s));
   }
-  /* The small square before the tags, in the tag colour. */
+  /* The 8 × 8 square before the tags, in the tag colour. */
   .work-card__tags { display: flex; align-items: center; gap: 0.6em; }
-  .work-card__tags::before { content: ''; flex: none; width: 0.6em; height: 0.6em; background: currentColor; }
+  .work-card__tags::before { content: ''; flex: none; width: calc(8 * var(--s)); height: calc(8 * var(--s)); background: currentColor; }
   @media (prefers-reduced-motion: reduce) { .work-card__img { transition: none; } }
 </style>
