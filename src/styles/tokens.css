@@ -21,14 +21,18 @@
   --color-blue-300: #7d9dff;    /* testimonial words not yet read */
   --color-blue-200: #b3c2ff;    /* testimonial designation */
   --color-grey-200: #e5e5e5;    /* resting bubbles */
+  --color-grey-400: #9b9b9b;    /* image placeholders */
   --color-grey-600: rgba(0, 0, 0, 0.6);
+  --color-grey-800: rgba(0, 0, 0, 0.8);
 
   /* Roles: use these in components, not the raw colours above. */
   --color-bg: var(--color-white);
   --color-text: var(--color-black);
   --color-text-muted: var(--color-grey-600);
+  --color-text-subtle: var(--color-grey-800);
   --color-text-inverse: var(--color-white);
   --color-surface-muted: var(--color-grey-200);
+  --color-surface-placeholder: var(--color-grey-400);
   --color-text-inverse-dim: var(--color-blue-300);
   --color-text-inverse-muted: var(--color-blue-200);
 
@@ -48,7 +52,9 @@
   --fs-body-lg: 22;
   --fs-byline: 22;
   --fs-body: 18;
+  --fs-body-sm: 16;
   --fs-caption: 15;
+  --fs-tag: 14;
   --fs-nav: 24;
   --fs-button: 16;
 

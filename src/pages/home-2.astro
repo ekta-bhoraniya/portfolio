@@ -1,13 +1,14 @@
 ---
 /*
  * Home 2. Sections are components in src/components/home2; their content lives in
- * src/data and their images in src/assets. Styles: src/styles (see /styleguide).
+ * src/data (case studies: src/content/work) and their images in src/assets. Styles: src/styles (see /styleguide).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import IntroHero from '../components/home2/IntroHero.astro';
 import AboutSection from '../components/home2/AboutSection.astro';
 import PlaygroundSection from '../components/home2/PlaygroundSection.astro';
 import TestimonialSection from '../components/home2/TestimonialSection.astro';
+import WorkSection from '../components/home2/WorkSection.astro';
 ---
 <BaseLayout title="Ekta — Home 2" theme="blue">
   <IntroHero>
@@ -15,4 +16,5 @@ import TestimonialSection from '../components/home2/TestimonialSection.astro';
   </IntroHero>
   <PlaygroundSection />
   <TestimonialSection />
+  <WorkSection />
 </BaseLayout>

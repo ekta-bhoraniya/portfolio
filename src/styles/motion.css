@@ -23,3 +23,9 @@
 @media (prefers-reduced-motion: reduce) {
   .reveal__inner { transition: none !important; }
 }
+
+/* Letter by letter (<Reveal stagger>): each letter is its own mask. */
+.reveal-letters { display: inline-flex; white-space: pre; }
+.reveal-letters .reveal { display: inline-block; clip-path: inset(-0.1em -0.3em 0); }
+.reveal-letters .reveal__inner { display: inline-block; }
+.reveal-letters__space { display: inline-block; width: 0.2em; }

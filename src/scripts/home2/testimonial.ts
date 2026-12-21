@@ -5,7 +5,8 @@
  * where the blue appears. From the same moment, over --highlight screens, the
  * words light up in reading order (.is-lit), so about half are lit as the curtain
  * leaves. While no white is left on screen, body.is-on-blue makes
- * the real menu white. Scrolling back reverses it.
+ * the real menu white. When the next section scrolls up over the end of the
+ * blue, the menu turns black again along that edge. Scrolling back reverses it.
  */
 export function createTestimonial(section: HTMLElement) {
   const words = [...section.querySelectorAll<HTMLElement>('.testimonial__word')];
@@ -22,25 +23,30 @@ export function createTestimonial(section: HTMLElement) {
   header.after(white);
 
   let lit = -1;
-  let edgeWas = NaN;
+  let edgeWas = '';
   let queued = false;
   const update = () => {
     queued = false;
     const vh = innerHeight;
-    // Header: split at Playground's bottom edge.
-    const edge = Math.min(vh, Math.max(0, curtain.getBoundingClientRect().bottom));
-    const panelIn = section.getBoundingClientRect().top < vh && section.getBoundingClientRect().bottom > 0;
-    if (edge !== edgeWas) {
-      edgeWas = edge;
-      const over = panelIn && edge < vh;
-      const full = over && edge <= 0; // no white left: the real menu turns white
+    // Header: white only over the blue, which runs from Playground's bottom
+    // edge to this section's bottom edge (the next section scrolls in under
+    // it). The blue is taller than the screen, so at most one edge shows.
+    const box = section.getBoundingClientRect();
+    const top = Math.min(vh, Math.max(0, curtain.getBoundingClientRect().bottom));
+    const bottom = Math.min(vh, Math.max(0, box.bottom));
+    const key = `${top}|${bottom}`;
+    if (key !== edgeWas) {
+      edgeWas = key;
+      const any = box.top < vh && bottom > top;
+      const full = any && top <= 0 && bottom >= vh; // all blue: the real menu turns white
+      const split = any && !full;
       document.body.classList.toggle('is-on-blue', full);
-      white.style.visibility = over && !full ? 'visible' : 'hidden';
+      white.style.visibility = split ? 'visible' : 'hidden';
       // Polygons in screen px: the header box itself is 0 px tall (its links are
       // absolutely placed), so inset() would clip everything.
-      const e = `${edge.toFixed(1)}px`;
-      white.style.clipPath = over && !full ? `polygon(0 ${e}, 100% ${e}, 100% ${vh}px, 0 ${vh}px)` : '';
-      header.style.clipPath = over && !full ? `polygon(0 0, 100% 0, 100% ${e}, 0 ${e})` : '';
+      const band = (a: number, b: number) => `polygon(0 ${a.toFixed(1)}px, 100% ${a.toFixed(1)}px, 100% ${b.toFixed(1)}px, 0 ${b.toFixed(1)}px)`;
+      white.style.clipPath = split ? band(top, bottom) : '';
+      header.style.clipPath = split ? (top > 0 ? band(0, top) : band(bottom, vh)) : '';
     }
     // Words: progress through the highlight stretch, from the curtain's start.
     const scrolled = -section.getBoundingClientRect().top / vh; // 0 → curtain starts
@@ -53,6 +59,6 @@ export function createTestimonial(section: HTMLElement) {
   };
   const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => { edgeWas = NaN; onScroll(); });
+  addEventListener('resize', () => { edgeWas = ''; onScroll(); });
   update();
 }

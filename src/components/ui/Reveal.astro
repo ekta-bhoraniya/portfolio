@@ -3,13 +3,27 @@
  * Text that rises out of a mask when an ancestor gets .is-revealed (see motion.css).
  *   <Reveal text="About me" />
  *   <Reveal text="Playground" delay={0.2} />
- * delay: seconds before it starts
+ *   <Reveal text="Selected Work" stagger={0.04} />   letter by letter
+ * delay:   seconds before it starts
+ * stagger: if set, each letter rises on its own, this many seconds after the last
  */
 interface Props {
   text: string;
   delay?: number;
+  stagger?: number;
   class?: string;
 }
-const { text, delay = 0, class: extra } = Astro.props;
+const { text, delay = 0, stagger, class: extra } = Astro.props;
+const letters = stagger === undefined ? [] : [...text];
 ---
-<span class:list={['reveal', extra]}><span class="reveal__inner" style={`--delay:${delay}s`}>{text}</span></span>
+{stagger === undefined ? (
+  <span class:list={['reveal', extra]}><span class="reveal__inner" style={`--delay:${delay}s`}>{text}</span></span>
+) : (
+  <span class:list={['reveal-letters', extra]} aria-label={text} role="text">
+    {letters.map((ch, i) =>
+      ch === ' '
+        ? <span class="reveal-letters__space" aria-hidden="true"> </span>
+        : <span class="reveal" aria-hidden="true"><span class="reveal__inner" style={`--delay:${(delay + i * stagger).toFixed(3)}s`}>{ch}</span></span>
+    )}
+  </span>
+)}

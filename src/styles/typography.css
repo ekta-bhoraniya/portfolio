@@ -38,10 +38,12 @@
 .text-h5 { font-size: calc(var(--fs-h5) * var(--type-scale)); font-weight: 500; line-height: 1.2; letter-spacing: 0; }
 .text-h6 { font-size: calc(var(--fs-h6) * var(--type-scale)); font-weight: 600; line-height: 1.25; letter-spacing: 0.01em; }
 
-.text-body-lg, .text-byline, .text-body, .text-caption { font-family: var(--font-sans); margin: 0; }
+.text-body-lg, .text-byline, .text-body, .text-body-sm, .text-caption, .text-tag { font-family: var(--font-sans); margin: 0; }
 .text-body-lg { font-size: calc(var(--fs-body-lg) * var(--type-scale)); font-weight: 500; line-height: 1.41; letter-spacing: -0.02em; }
 .text-byline  { font-size: calc(var(--fs-byline) * var(--type-scale)); font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; }
 .text-body    { font-size: calc(var(--fs-body) * var(--type-scale)); font-weight: 400; line-height: 1.5; letter-spacing: -0.01em; }
+.text-body-sm { font-size: calc(var(--fs-body-sm) * var(--type-scale)); font-weight: 500; line-height: normal; letter-spacing: -0.02em; }
+.text-tag     { font-size: calc(var(--fs-tag) * var(--type-scale)); font-weight: 500; line-height: normal; letter-spacing: -0.02em; }
 .text-caption { font-size: calc(var(--fs-caption) * var(--type-scale)); font-weight: 500; line-height: 1.4; letter-spacing: 0; }
 
 .text-nav    { font-family: var(--font-nav); font-size: calc(var(--fs-nav) * var(--type-scale)); font-weight: 500; line-height: 1.22; letter-spacing: 0; }
@@ -49,5 +51,6 @@
 
 /* Colour helpers for text. */
 .text-muted { color: var(--color-text-muted); }
+.text-subtle { color: var(--color-text-subtle); }
 .text-inverse { color: var(--color-text-inverse); }
 .text-inverse-muted { color: var(--color-text-inverse-muted); }
