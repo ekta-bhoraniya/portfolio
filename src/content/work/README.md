@@ -18,6 +18,7 @@ title: "Designing Traia: From Idea to First Launch"
 tags: ["Product Design", "UX", "MVP Building"]
 description: "One or two sentences about the project."
 thumbnail: ./thumbnail.jpg
+link: https://example.com/case-study
 order: 1
 ---
 ```
@@ -27,6 +28,8 @@ order: 1
 - **description**: keep it to about two lines.
 - **thumbnail**: optional. Leave the line out to show a grey placeholder.
   Images should be 4:3 (1600 × 1200 for sharp screens, or any size at that shape).
+- **link**: optional. Clicking the card opens this page in a new tab.
+  Leave it out and the card isn't clickable.
 - **order**: position in the row.
 - **published**: optional. Add `published: false` to hide a card.
 

@@ -16,6 +16,7 @@ const work = defineCollection({
       tags: z.array(z.string()).min(1),
       description: z.string(),
       thumbnail: image().optional(), // no image yet → grey placeholder
+      link: z.url().optional(), // card opens this in a new tab
       order: z.number(),
       published: z.boolean().default(true),
     }),

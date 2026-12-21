@@ -36,7 +36,7 @@ const studies = (await getCollection('work', ({ data }) => data.published))
       <div class="work__cards">
         {studies.map(({ data }) => (
           <div class="work__slot">
-            <WorkCard title={data.title} tags={data.tags} description={data.description} thumbnail={data.thumbnail} />
+            <WorkCard title={data.title} tags={data.tags} description={data.description} thumbnail={data.thumbnail} link={data.link} />
           </div>
         ))}
       </div>
