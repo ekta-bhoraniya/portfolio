@@ -6,6 +6,6 @@ export const philosophy = [
   'Make it work.',
   'Make it beautiful.',
   'Make it matter.',
-  'Anything less',
-  'is unfinished.',
+  'Anything less is',
+  'unfinished.',
 ];
