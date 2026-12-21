@@ -16,7 +16,8 @@
  */
 .text-display,
 .text-h1,
-.text-h2 {
+.text-h2,
+.text-card-title {
   font-family: var(--font-sans);
   font-weight: 900;
   font-stretch: 75%;
@@ -26,6 +27,8 @@
 .text-display { font-size: calc(var(--fs-display) * var(--type-scale)); line-height: 0.9; letter-spacing: -0.03em; }
 .text-h1      { font-size: calc(var(--fs-h1) * var(--type-scale)); line-height: 0.9; letter-spacing: -0.02em; }
 .text-h2      { font-size: calc(var(--fs-h2) * var(--type-scale)); line-height: 1.4; letter-spacing: -0.01em; }
+/* Case study card title: H2 at 32. */
+.text-card-title { font-size: calc(var(--fs-card-title) * var(--type-scale)); line-height: 1.4; letter-spacing: -0.01em; }
 
 .text-quote {
   font-family: var(--font-sans); font-weight: 800; font-stretch: 75%; margin: 0;

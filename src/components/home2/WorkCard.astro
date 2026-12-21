@@ -21,7 +21,7 @@ const { title, tags, description, thumbnail } = Astro.props;
   </div>
   <div class="work-card__text">
     <p class="work-card__tags text-tag text-subtle">{tags.join(' · ')}</p>
-    <h3 class="text-h2">{title}</h3>
+    <h3 class="text-card-title">{title}</h3>
     <p class="text-body-sm text-muted">{description}</p>
   </div>
 </article>
