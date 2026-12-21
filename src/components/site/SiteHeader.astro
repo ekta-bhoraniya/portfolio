@@ -32,5 +32,5 @@ import { nav } from '../../data/site';
      the white Playground as it slides away, so the menu turns white there. */
   :global(body) .site-header:global(.site-header--inverse) { color: var(--color-text-inverse); z-index: var(--z-header-ink); visibility: hidden; }
   :global(.site-header--inverse) a { pointer-events: none; }
-  :global(body.is-on-blue) .site-header { color: var(--color-text-inverse); }
+  :global(body.is-on-blue) .site-header, :global(body.is-on-blue-end) .site-header { color: var(--color-text-inverse); }
 </style>
