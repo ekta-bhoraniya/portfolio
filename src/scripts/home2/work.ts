@@ -11,7 +11,7 @@
  * the right). Tied to the scroll, so it reverses too.
  */
 const RISE = 160; // design px
-const CARD = (550 * 4) / 3 + 64; // card width + right margin, design px
+const CARD = 800 + 64; // card width + right margin, design px
 
 export function createWork(section: HTMLElement) {
   const track = section.querySelector<HTMLElement>('.work__track')!;

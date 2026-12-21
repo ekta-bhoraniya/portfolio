@@ -26,7 +26,7 @@ order: 1
 - **tags**: shown joined with " · ".
 - **description**: keep it to about two lines.
 - **thumbnail**: optional. Leave the line out to show a grey placeholder.
-  Images should be 4:3 (1467 × 1100 for sharp screens, or any size at that shape).
+  Images should be 4:3 (1600 × 1200 for sharp screens, or any size at that shape).
 - **order**: position in the row.
 - **published**: optional. Add `published: false` to hide a card.
 
