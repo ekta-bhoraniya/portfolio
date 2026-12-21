@@ -3,7 +3,8 @@
  * Selected Work: a white section that scrolls in normally after the testimonial.
  * When it reaches the screen, SELECTED WORK rises in letter by letter (once, on
  * its own timing). The section then pins and scrolling moves it sideways: the
- * title slides left and off, and the case study cards come in from the right.
+ * title slides left and off, and the case study cards come in from the right,
+ * 128 apart.
  * Each card enters lower and rises into line with the scroll (and sinks back
  * when you scroll back). The sideways scroll ends when the last card is on
  * screen (scripts/home2/work.ts).
@@ -46,7 +47,7 @@ const studies = (await getCollection('work', ({ data }) => data.published))
     background: var(--color-bg); color: var(--color-text);
   }
   .work__panel { position: sticky; top: 0; height: 100vh; overflow: hidden; }
-  /* Title box (one screen wide), then the cards, 64 apart, 64 from the right
+  /* Title box (one screen wide), then the cards, 128 apart, 64 from the right
      edge at the end. Cards sit in the middle of the screen. */
   .work__track {
     display: flex; align-items: center; height: 100%; width: max-content;
@@ -56,6 +57,6 @@ const studies = (await getCollection('work', ({ data }) => data.published))
   .work__intro { flex: none; width: 100vw; display: flex; justify-content: center; }
   .work__title { --reveal-dur: 0.9s; --reveal-fade: 0.3s; white-space: nowrap; }
   /* Cards line up on their image tops, whatever their title length. */
-  .work__cards { display: flex; align-items: flex-start; gap: calc(64 * var(--s)); }
+  .work__cards { display: flex; align-items: flex-start; gap: calc(128 * var(--s)); }
   .work__slot { flex: none; will-change: transform; }
 </style>
