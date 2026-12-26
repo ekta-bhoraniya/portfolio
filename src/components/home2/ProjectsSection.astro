@@ -1,0 +1,97 @@
+---
+/*
+ * Projects built with AI: big cards, one per screen. Each card pins near the
+ * top; the next one scrolls up over it while the one underneath shrinks back
+ * and fades (scripts/home2/projects.ts). The title rises letter by letter,
+ * like Selected Work.
+ * Content: src/content/projects (one folder per card).
+ */
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Reveal from '../ui/Reveal.astro';
+import Button from '../ui/Button.astro';
+
+const projects = (await getCollection('projects', ({ data }) => data.published))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+<section class="projects" id="projects">
+  <div class="projects__intro">
+    <h2 class="projects__title text-display"><Reveal text="Built with AI" stagger={0.035} /></h2>
+  </div>
+
+  {projects.map(({ data }, i) => (
+    <div class="projects__item" style={`z-index:${i + 1}`}>
+      <article class="project">
+        <div class="project__media">
+          {data.embed ? (
+            <iframe src={data.embed} title={data.title} loading="lazy" allow="fullscreen; autoplay; gamepad" />
+          ) : data.thumbnail ? (
+            <Image src={data.thumbnail} alt="" widths={[1312, 2624]} sizes="calc(1312 * min(100vw / 1440, 100vh / 1024))" />
+          ) : (
+            <div class="project__empty" />
+          )}
+        </div>
+        <div class="project__info">
+          <div class="project__text">
+            <h3 class="text-card-title">{data.title}</h3>
+            <p class="text-body-lg text-muted">{data.description}</p>
+          </div>
+          <Button variant="outline" href={data.link} target={data.link ? '_blank' : undefined} rel={data.link ? 'noopener noreferrer' : undefined}>Play now ↗</Button>
+        </div>
+      </article>
+    </div>
+  ))}
+</section>
+
+<script>
+  import { createProjects } from '../../scripts/home2/projects';
+  document.querySelectorAll<HTMLElement>('.projects').forEach(createProjects);
+</script>
+
+<style>
+  .projects {
+    position: relative;
+    background: var(--color-bg);
+    color: var(--color-text);
+    padding-bottom: calc(128 * var(--s));
+  }
+  .projects__intro {
+    height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .projects__title { white-space: nowrap; }
+
+  /* Each card pins below the menu and holds for half a screen, then the next
+     one scrolls up over it. */
+  .projects__item {
+    position: sticky;
+    top: 0;
+    height: 150vh;
+    padding-top: calc(128 * var(--s));
+    background: var(--color-bg);
+  }
+  .projects__item:last-child { height: auto; }
+  .project {
+    width: calc(1312 * var(--s));
+    margin: 0 auto;
+    transform-origin: 50% 0;
+    will-change: transform, opacity;
+  }
+  .project__media {
+    height: calc(720 * var(--s));
+    overflow: hidden;
+    background: var(--color-surface-placeholder);
+  }
+  .project__media iframe,
+  .project__media img { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
+  .project__info {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: calc(32 * var(--s));
+    margin-top: calc(32 * var(--s));
+  }
+  .project__text { display: flex; flex-direction: column; gap: calc(8 * var(--s)); }
+</style>
