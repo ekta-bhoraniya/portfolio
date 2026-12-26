@@ -55,11 +55,11 @@ const projects = (await getCollection('projects', ({ data }) => data.published))
     color: var(--color-text);
     padding-bottom: calc(128 * var(--s));
   }
+  /* Title sits 128 above the first card (the card's own top padding). */
   .projects__intro {
-    height: 60vh;
     display: flex;
-    align-items: center;
     justify-content: center;
+    padding-top: calc(256 * var(--s));
   }
   .projects__title { white-space: nowrap; }
 
