@@ -29,7 +29,7 @@ const Tag = href ? 'a' : 'button';
   .btn {
     --btn-scale: 1;
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
-    border: 1.5px solid transparent; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid transparent; border-radius: 0; /* square edges, like the rest of the site */ cursor: pointer;
     padding: calc(14 * var(--s) * var(--btn-scale)) calc(26 * var(--s) * var(--btn-scale));
     font-size: calc(var(--fs-button) * var(--s) * var(--btn-scale));
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
