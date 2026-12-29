@@ -1,11 +1,13 @@
 /*
- * Projects: the title gets .is-revealed once the section fills most of the
- * screen (resets when you scroll back above it). Each card is sticky; while
+ * Projects: the title gets .is-revealed as soon as it is on screen, so it
+ * plays before the first card arrives; each card gets .is-revealed once its
+ * text is on screen. Both reset once they are below the screen again. Each card is sticky; while
  * the next one rises over it, it shrinks to 90% and fades out, gone by the
  * time the next card is fully on screen.
  */
 export function createProjects(section: HTMLElement) {
   const intro = section.querySelector<HTMLElement>('.projects__intro')!;
+  const title = intro.querySelector<HTMLElement>('.projects__title')!;
   const items = [...section.querySelectorAll<HTMLElement>('.projects__item')];
   const cards = items.map((el) => el.querySelector<HTMLElement>('.project')!);
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,9 +17,15 @@ export function createProjects(section: HTMLElement) {
   const update = () => {
     queued = false;
     const vh = innerHeight;
-    const top = section.getBoundingClientRect().top;
-    if (!shown && top < vh * 0.35) { shown = true; intro.classList.add('is-revealed'); }
-    else if (shown && top > vh * 0.6) { shown = false; intro.classList.remove('is-revealed'); }
+    const top = title.getBoundingClientRect().top;
+    if (!shown && top < vh * 0.85) { shown = true; intro.classList.add('is-revealed'); }
+    else if (shown && top > vh) { shown = false; intro.classList.remove('is-revealed'); }
+
+    cards.forEach((card) => {
+      const text = card.querySelector('.project__info')!.getBoundingClientRect().top;
+      if (text < vh * 0.95) card.classList.add('is-revealed');
+      else if (card.getBoundingClientRect().top > vh) card.classList.remove('is-revealed');
+    });
 
     cards.forEach((card, i) => {
       const next = items[i + 1];

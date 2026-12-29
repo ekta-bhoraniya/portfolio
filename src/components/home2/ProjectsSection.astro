@@ -2,8 +2,9 @@
 /*
  * Projects built with AI: big cards, one per screen. Each card pins near the
  * top; the next one scrolls up over it while the one underneath shrinks back
- * and fades (scripts/home2/projects.ts). The title rises letter by letter,
- * like Selected Work.
+ * and fades (scripts/home2/projects.ts). The section title rises letter by
+ * letter as it comes on screen, before the first card; each card's title and
+ * description rise in as the card's text comes on screen.
  * Content: src/content/projects (one folder per card).
  */
 import { getCollection } from 'astro:content';
@@ -33,8 +34,8 @@ const projects = (await getCollection('projects', ({ data }) => data.published))
         </div>
         <div class="project__info">
           <div class="project__text">
-            <h3 class="text-card-title">{data.title}</h3>
-            <p class="text-body-lg text-muted">{data.description}</p>
+            <h3 class="text-card-title"><Reveal text={data.title} /></h3>
+            <p class="text-body-lg text-muted"><Reveal text={data.description} delay={0.1} /></p>
           </div>
           <Button variant="outline" href={data.link} target={data.link ? '_blank' : undefined} rel={data.link ? 'noopener noreferrer' : undefined}>Play now ↗</Button>
         </div>
