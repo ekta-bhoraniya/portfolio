@@ -1,9 +1,10 @@
 ---
 /*
  * Projects built with AI: big cards, one per screen. Each card pins near the
- * top; the next one scrolls up over it while the one underneath shrinks back
- * and fades (scripts/home2/projects.ts). The section title rises letter by
- * letter as it comes on screen, before the first card; each card's title and
+ * top (rising into place from lower down as it arrives); the next one
+ * scrolls up over it while the one underneath shrinks back
+ * and fades (scripts/home2/projects.ts). The section title rises word by
+ * word as it comes on screen, before the first card; each card's title and
  * description rise in as the card's text comes on screen.
  * Content: src/content/projects (one folder per card).
  */
@@ -17,7 +18,7 @@ const projects = (await getCollection('projects', ({ data }) => data.published))
 ---
 <section class="projects" id="projects">
   <div class="projects__intro">
-    <h2 class="projects__title text-display"><Reveal text="Built with AI" stagger={0.035} /></h2>
+    <h2 class="projects__title text-display"><Reveal text="Built with AI" stagger={0.1} by="word" /></h2>
   </div>
 
   {projects.map(({ data }, i) => (
