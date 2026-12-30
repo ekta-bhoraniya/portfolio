@@ -26,6 +26,8 @@ const SHAPES = [
 
 type Grid = number[][]; // 0 empty, 1 bot block, 2 visitor block
 type M = number[][];
+import { sfx, soundOn, setSound, unlockAudio } from './blockSounds';
+
 const rotate = (m: M): M => m[0].map((_, c) => m.map((row) => row[c]).reverse());
 
 export function createBlocks(root: HTMLElement) {
@@ -33,6 +35,7 @@ export function createBlocks(root: HTMLElement) {
   const ctx = canvas.getContext('2d')!;
   const links = root.querySelector<HTMLElement>('.footer__links')!;
   const hint = root.querySelector<HTMLElement>('.blocks__hint')!;
+  const soundBtn = root.querySelector<HTMLButtonElement>('.blocks__sound')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // board geometry (CSS px), recomputed on resize
@@ -85,10 +88,11 @@ export function createBlocks(root: HTMLElement) {
   let piece = { m: SHAPES[0], x: 0, y: 0 };
   let target = { rot: 0, x: 0 };
   let mode: 'auto' | 'play' = 'auto';
-  let bomb: { x: number; y: number; wait: number } | null = null;
+  let bomb: { x: number; y: number; wait: number; loud: boolean } | null = null;
   let sparks: { x: number; y: number; vx: number; vy: number; color: string }[] = [];
   let sparkT = 0;
   let hoverCol = -1;
+  const loud = (fn: () => unknown) => { if (mode === 'play') fn(); return true; }; // sounds only while a visitor plays
   let acc = 0, last = 0, lastInput = 0, visible = false, raf = 0;
 
   function tryMove(dx: number, dy: number, m = piece.m) {
@@ -100,10 +104,15 @@ export function createBlocks(root: HTMLElement) {
   const slideTo = (col: number) => {
     const w = piece.m[0].length;
     const to = Math.max(0, Math.min(cols - w, col - Math.floor(w / 2)));
+    const from = piece.x;
     while (piece.x !== to && tryMove(Math.sign(to - piece.x), 0)); // stops early if a block is in the way
+    if (piece.x !== from) loud(sfx.move);
   };
+  const spin = () => { if (tryRotate()) loud(sfx.rotate); };
+  const hardDrop = () => { while (tryMove(0, 1)); loud(sfx.drop); lock(true); };
 
   const setMode = (m: typeof mode) => {
+    if (m === 'play' && mode !== 'play') { unlockAudio(); setTimeout(sfx.start); }
     mode = m;
     root.classList.toggle('is-playing', m === 'play');
     hint.textContent = m === 'play'
@@ -123,24 +132,29 @@ export function createBlocks(root: HTMLElement) {
   /** Highest occupied row, or rows if the board is empty. */
   const stackTop = () => { for (let r = 0; r < rows; r++) if (grid[r].some(Boolean)) return r; return rows; };
 
-  const lock = () => {
+  const lock = (dropped = false) => {
+    if (!dropped) loud(sfx.land);
     const v = mode === 'play' ? 2 : 1;
     piece.m.forEach((row, r) => row.forEach((on, c) => {
       if (on && piece.y + r >= 0) grid[piece.y + r][piece.x + c] = v;
     }));
     const kept = grid.filter((row) => row.some((c) => !c));
-    grid = [...Array.from({ length: rows - kept.length }, () => Array(cols).fill(0)), ...kept];
+    const n = rows - kept.length;
+    grid = [...Array.from({ length: n }, () => Array(cols).fill(0)), ...kept];
+    if (n) loud(() => sfx.clear(n));
     if (stackTop() < danger || piece.y < 0) {
       // too close to the links: drop a bomb on the highest column
       let col = 0, best = rows;
       for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) if (grid[r][c]) { if (r < best) { best = r; col = c; } break; }
-      bomb = { x: col, y: 0, wait: BOMB_WAIT };
+      bomb = { x: col, y: 0, wait: BOMB_WAIT, loud: mode === 'play' };
+      if (bomb.loud) sfx.fuse();
       return;
     }
     spawn();
   };
 
   const explode = () => {
+    if (bomb!.loud) sfx.boom();
     const bx = bomb!.x + 0.5, by = bomb!.y + 0.5;
     sparks = [];
     grid.forEach((row, r) => row.forEach((v, c) => {
@@ -223,7 +237,15 @@ export function createBlocks(root: HTMLElement) {
       sparks.forEach((s) => { s.x += s.vx * k; s.y += s.vy * k; s.vy += 0.03 * k; });
       if (sparkT > 900) sparks = [];
     }
-    if (bomb && bomb.wait > 0) { bomb.wait -= dt; acc = 0; }
+    if (bomb && bomb.wait > 0) {
+      bomb.wait -= dt;
+      acc = 0;
+      if (bomb.wait <= 0 && bomb.loud) { // starts to fall: whistle down to the stack
+        let land = 0;
+        while (land + 1 < rows && !grid[land + 1][bomb.x]) land++;
+        sfx.fall(((land - bomb.y + 1) * BOMB_STEP) / 1000);
+      }
+    }
     const step = bomb ? BOMB_STEP : mode === 'play' ? GRAVITY : AUTO_STEP;
     while (acc >= step) {
       acc -= step;
@@ -247,11 +269,11 @@ export function createBlocks(root: HTMLElement) {
       return;
     }
     const keys: Record<string, () => unknown> = {
-      ArrowLeft: () => tryMove(-1, 0),
-      ArrowRight: () => tryMove(1, 0),
-      ArrowUp: tryRotate,
+      ArrowLeft: () => tryMove(-1, 0) && loud(sfx.move),
+      ArrowRight: () => tryMove(1, 0) && loud(sfx.move),
+      ArrowUp: spin,
       ArrowDown: () => tryMove(0, 1) || lock(),
-      Space: () => { while (tryMove(0, 1)); lock(); },
+      Space: hardDrop,
       Escape: () => setMode('auto'),
     };
     const fn = keys[e.code];
@@ -290,24 +312,28 @@ export function createBlocks(root: HTMLElement) {
     lastInput = performance.now();
     const col = colAt(e);
     if (e.pointerType === 'touch') { // no hover: tap a column to move, tap the piece to rotate
-      if (col >= piece.x && col < piece.x + piece.m[0].length) tryRotate(); else slideTo(col);
+      if (col >= piece.x && col < piece.x + piece.m[0].length) spin(); else slideTo(col);
     } else if (pending) { // second click in time: drop
       clearTimeout(pending);
       pending = 0;
       slideTo(col);
-      while (tryMove(0, 1));
-      lock();
+      hardDrop();
     } else { // wait to be sure it isn't a double click, then rotate
       pending = window.setTimeout(() => {
         pending = 0;
         if (mode !== 'play' || bomb) return;
-        tryRotate();
+        spin();
         if (hoverCol >= 0) slideTo(hoverCol);
         draw();
       }, DOUBLE);
     }
     draw();
   });
+
+  const showSound = () => { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); };
+  soundBtn.addEventListener('pointerdown', (e) => e.stopPropagation()); // don't start the game
+  soundBtn.addEventListener('click', () => { setSound(!soundOn); unlockAudio(); if (soundOn) sfx.rotate(); showSound(); });
+  showSound();
 
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
