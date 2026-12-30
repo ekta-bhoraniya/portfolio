@@ -19,6 +19,8 @@ const roles = [
 ---
 <!-- Scroll length: 1 viewport + 1.6 intro + 0.1 pause + 1.2 cover + 0.3 hold. -->
 <div class="intro-track" id="intro-track">
+  <!-- Menu "About" lands here: 3 screens in, About me is fully shown (see intro.ts) -->
+  <span class="intro__about-anchor" id="about" aria-hidden="true"></span>
   <section class="intro" id="intro" aria-label="Intro">
     <div class="stage intro__stage">
       <div class="intro__mat">
@@ -60,6 +62,7 @@ const roles = [
 <style>
   /* Above the next section, so About me's bubbles can run over it. */
   .intro-track { position: relative; z-index: var(--z-raised); height: 420vh; }
+  .intro__about-anchor { position: absolute; top: 300vh; left: 0; width: 1px; height: 1px; }
   .intro { position: sticky; top: 0; height: 100vh; overflow: hidden; color: var(--color-text-inverse); }
   /* Once the cover fills the screen, only clip sideways (no horizontal scroll). */
   .intro:global(.is-open) { overflow-x: clip; overflow-y: visible; }
