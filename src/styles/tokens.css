@@ -8,6 +8,8 @@
 :root {
   /* ---- Scale ---- */
   --s: min(100vw / 1440, 100vh / 1024);
+  /* Main content column: 1200 wide on a 1440 screen, a fixed share of the width elsewhere. */
+  --col: calc(100vw * 1200 / 1440);
   /* What type sizes multiply by. Defaults to --s; a component can set its own
      (the company bubbles scale type with the bubble). */
   --type-scale: var(--s);
