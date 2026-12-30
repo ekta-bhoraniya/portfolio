@@ -330,7 +330,7 @@ export function createBlocks(root: HTMLElement) {
     draw();
   });
 
-  const showSound = () => { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); };
+  const showSound = () => { soundBtn.title = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(soundOn)); };
   soundBtn.addEventListener('pointerdown', (e) => e.stopPropagation()); // don't start the game
   soundBtn.addEventListener('click', () => { setSound(!soundOn); unlockAudio(); if (soundOn) sfx.rotate(); showSound(); });
   showSound();
