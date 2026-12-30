@@ -1,16 +1,14 @@
 /*
  * Sounds for the footer block game, synthesised with Web Audio (no files).
- * Silent until the visitor turns it on by playing; the preference is saved.
+ * On by default every visit; the speaker icon mutes it for the rest of the visit.
  */
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let noiseBuf: AudioBuffer | null = null;
-const KEY = 'blocks-sound';
-export let soundOn = localStorage.getItem(KEY) !== 'off';
+export let soundOn = true;
 
 export function setSound(on: boolean) {
   soundOn = on;
-  localStorage.setItem(KEY, on ? 'on' : 'off');
 }
 
 /** Call from a click/keypress: browsers only allow audio after a gesture. */
