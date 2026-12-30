@@ -13,9 +13,9 @@ export const nav = [
 ];
 
 export const socials = [
-  { name: 'LinkedIn', href: '#', icon: linkedin },
-  { name: 'X', href: '#', icon: x },
-  { name: 'Dribbble', href: '#', icon: dribbble },
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/ekta-bhoraniya/', icon: linkedin },
+  { name: 'X', href: 'https://x.com/ekta_bhoraniya', icon: x },
+  { name: 'Dribbble', href: 'https://dribbble.com/EBhoraniya', icon: dribbble },
   { name: 'GitHub', href: 'https://github.com/ekta-bhoraniya', icon: github },
-  { name: 'Email', href: '#', icon: envelope },
+  { name: 'Email', href: 'mailto:ektabhoraniya.work@gmail.com', icon: envelope },
 ];
