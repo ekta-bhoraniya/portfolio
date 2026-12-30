@@ -22,7 +22,7 @@ const projects = (await getCollection('projects', ({ data }) => data.published))
   </div>
 
   {projects.map(({ data }, i) => (
-    <div class="projects__item" style={`z-index:${i + 1}`}>
+    <div class="projects__item">
       <article class="project">
         <div class="project__media">
           {data.embed ? (
@@ -65,21 +65,18 @@ const projects = (await getCollection('projects', ({ data }) => data.published))
   }
   .projects__title { white-space: nowrap; }
 
-  /* Each card pins below the menu and holds for half a screen, then the next
-     one scrolls up over it. */
-  .projects__item {
-    position: sticky;
-    top: 0;
-    height: 150vh;
-    padding-top: calc(128 * var(--s));
-    background: var(--color-bg);
-  }
-  .projects__item:last-child { height: auto; }
+  /* Cards stack in a simple column; each slides up when it comes on screen. */
+  .projects__item { padding-top: calc(128 * var(--s)); }
   .project {
     width: calc(1312 * var(--s));
     margin: 0 auto;
-    transform-origin: 50% 0;
-    will-change: transform, opacity;
+    opacity: 0;
+    transform: translateY(calc(160 * var(--s)));
+    transition: opacity 0.8s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .project.is-revealed { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .project { opacity: 1; transform: none; transition: none; }
   }
   .project__media {
     height: calc(720 * var(--s));
