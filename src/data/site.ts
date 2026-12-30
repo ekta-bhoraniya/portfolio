@@ -16,6 +16,6 @@ export const socials = [
   { name: 'LinkedIn', href: '#', icon: linkedin },
   { name: 'X', href: '#', icon: x },
   { name: 'Dribbble', href: '#', icon: dribbble },
-  { name: 'GitHub', href: '#', icon: github },
+  { name: 'GitHub', href: 'https://github.com/ekta-bhoraniya', icon: github },
   { name: 'Email', href: '#', icon: envelope },
 ];
