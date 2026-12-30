@@ -92,7 +92,7 @@ export function createBlocks(root: HTMLElement) {
   let sparks: { x: number; y: number; vx: number; vy: number; color: string }[] = [];
   let sparkT = 0;
   let hoverCol = -1;
-  const loud = (fn: () => unknown) => { if (mode === 'play') fn(); return true; }; // sounds only while a visitor plays
+  const loud = (fn: () => unknown) => { fn(); return true; }; // bot and visitor both make sound
   let acc = 0, last = 0, lastInput = 0, visible = false, raf = 0;
 
   function tryMove(dx: number, dy: number, m = piece.m) {
@@ -146,7 +146,7 @@ export function createBlocks(root: HTMLElement) {
       // too close to the links: drop a bomb on the highest column
       let col = 0, best = rows;
       for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) if (grid[r][c]) { if (r < best) { best = r; col = c; } break; }
-      bomb = { x: col, y: 0, wait: BOMB_WAIT, loud: mode === 'play' };
+      bomb = { x: col, y: 0, wait: BOMB_WAIT, loud: true };
       if (bomb.loud) sfx.fuse();
       return;
     }
@@ -171,7 +171,7 @@ export function createBlocks(root: HTMLElement) {
   };
 
   const autoStep = () => {
-    if (target.rot > 0) { target.rot--; if (!tryRotate()) target.rot = 0; return; }
+    if (target.rot > 0) { target.rot--; if (tryRotate()) sfx.rotate(); else target.rot = 0; return; }
     if (piece.x !== target.x && tryMove(Math.sign(target.x - piece.x), 0)) return;
     if (!tryMove(0, 1)) lock();
   };
@@ -334,6 +334,11 @@ export function createBlocks(root: HTMLElement) {
   soundBtn.addEventListener('pointerdown', (e) => e.stopPropagation()); // don't start the game
   soundBtn.addEventListener('click', () => { setSound(!soundOn); unlockAudio(); if (soundOn) sfx.rotate(); showSound(); });
   showSound();
+
+  // browsers only allow sound after the visitor interacts with the page, so the
+  // bot is heard from their first click or keypress anywhere
+  addEventListener('pointerdown', unlockAudio, { once: true, capture: true });
+  addEventListener('keydown', unlockAudio, { once: true, capture: true });
 
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
