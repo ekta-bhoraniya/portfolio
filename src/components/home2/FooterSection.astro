@@ -1,14 +1,15 @@
 ---
 /*
  * Footer: "Let's talk" on blue, then the social links (src/data/site.ts).
- * Below them, a block game that plays itself until a visitor takes over
- * (src/scripts/home2/blocks.ts); clearing five rows unlocks "Say hi".
+ * The whole footer is the board of a block game (src/scripts/home2/blocks.ts):
+ * it plays itself until a visitor clicks to take over; pieces pass behind the
+ * text, and a bomb clears the board when the stack nears the links.
  */
 import Reveal from '../ui/Reveal.astro';
 import { socials } from '../../data/site';
-const email = socials.find((s) => s.name === 'Email')!.href;
 ---
-<footer class="footer" id="contact">
+<footer class="footer blocks" id="contact">
+  <canvas class="blocks__board" aria-label="Block game. Click to play: move the mouse to aim, click to rotate, double-click to drop."></canvas>
   <h2 class="footer__title text-display"><Reveal text="Let's talk" stagger={0.1} by="word" /></h2>
   <ul class="footer__links">
     {socials.map((s, i) => (
@@ -20,30 +21,17 @@ const email = socials.find((s) => s.name === 'Email')!.href;
       </li>
     ))}
   </ul>
-
-  <div class="blocks reveal" style="--delay:0.6s">
-    <div class="blocks__inner reveal__inner">
-      <canvas class="blocks__board" aria-label="Block game. Click or press Space to play; arrow keys move and rotate."></canvas>
-      <div class="blocks__side">
-        <p class="blocks__caption text-caption">Clear five rows to say hi</p>
-        <div class="blocks__letters" aria-hidden="true">
-          {[...'SAYHI'].map((l, i) => <span class={`blocks__letter text-h4${i === 3 ? ' blocks__letter--gap' : ''}`}>{l}</span>)}
-        </div>
-        <a class="blocks__mail text-byline" href={email}>Say hi ↗</a>
-        <p class="blocks__hint text-caption"></p>
-      </div>
-    </div>
-  </div>
+  <p class="blocks__hint text-caption"></p>
 </footer>
 
 <script>
   import { createBlocks } from '../../scripts/home2/blocks';
-  document.querySelectorAll<HTMLElement>('.blocks').forEach(createBlocks);
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) e.target.classList.toggle('is-revealed', e.isIntersecting);
   }, { threshold: 0.3 });
   document.querySelectorAll<HTMLElement>('.footer').forEach((f) => {
     io.observe(f);
+    createBlocks(f);
     // white header while the blue footer is behind it
     const update = () => document.body.classList.toggle('is-on-footer', f.getBoundingClientRect().top <= 40);
     addEventListener('scroll', update, { passive: true });
@@ -54,16 +42,21 @@ const email = socials.find((s) => s.name === 'Email')!.href;
 <style>
   .footer {
     position: relative;
+    overflow: hidden;
     background: var(--color-blue);
     color: var(--color-text-inverse);
-    min-height: 100vh;
+    height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: calc(160 * var(--s)) calc(64 * var(--s)) calc(80 * var(--s));
+    padding: calc(160 * var(--s)) calc(64 * var(--s)) 0;
     gap: calc(80 * var(--s));
+    cursor: pointer;
+    user-select: none;
   }
-  .footer__title { white-space: nowrap; }
+  .blocks__board { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+  .footer__title, .footer__links, .blocks__hint { position: relative; z-index: 1; }
+  .footer__title { white-space: nowrap; pointer-events: none; }
   .footer__links {
     display: flex;
     gap: calc(64 * var(--s));
@@ -80,41 +73,9 @@ const email = socials.find((s) => s.name === 'Email')!.href;
   }
   .footer__link:hover { opacity: 0.7; }
   .footer__link :global(svg) { display: block; width: 100%; height: 100%; fill: currentColor; }
-
-  .blocks__inner { display: flex; align-items: flex-end; gap: calc(64 * var(--s)); }
-  .blocks__board {
-    display: block;
-    width: calc(640 * var(--s));
-    height: calc(400 * var(--s));
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  .blocks.is-playing .blocks__board { box-shadow: inset 0 0 0 1px var(--color-sun); }
-  .blocks__side { display: flex; flex-direction: column; gap: calc(24 * var(--s)); width: calc(400 * var(--s)); }
-  .blocks__caption { color: var(--color-text-inverse-muted); }
-  .blocks__letters { display: flex; gap: calc(8 * var(--s)); }
-  .blocks__letter {
-    width: calc(64 * var(--s));
-    height: calc(64 * var(--s));
-    display: grid;
-    place-items: center;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    color: transparent;
-    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
-  }
-  .blocks__letter--gap { margin-left: calc(24 * var(--s)); }
-  .blocks__letter.is-on { background: var(--color-sun); border-color: var(--color-sun); color: var(--color-blue); }
-  .blocks__mail {
-    align-self: flex-start;
-    padding: calc(16 * var(--s)) calc(24 * var(--s));
-    background: var(--color-white);
-    color: var(--color-blue);
-    text-decoration: none;
-    opacity: 0.25;
+  .blocks__hint {
+    margin-top: calc(-48 * var(--s));
+    color: var(--color-text-inverse-muted);
     pointer-events: none;
-    transition: opacity 0.3s;
   }
-  .blocks.is-unlocked .blocks__mail { opacity: 1; pointer-events: auto; }
-  .blocks__hint { color: var(--color-text-inverse-muted); min-height: 1.4em; }
 </style>
